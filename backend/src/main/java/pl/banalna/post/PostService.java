@@ -1,5 +1,7 @@
 package pl.banalna.post;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 
@@ -12,6 +14,8 @@ import pl.banalna.media.ImageCardCropService;
 @Service
 public class PostService {
 
+    private static final ZoneId PUBLICATION_ZONE = ZoneId.of("Europe/Warsaw");
+
     private final PostRepository postRepository;
     private final ImageCardCropService imageCardCropService;
 
@@ -21,11 +25,14 @@ public class PostService {
     }
 
     public List<PostResponse> findPublished() {
-        return toResponses(postRepository.findAllByStatusOrderByPublishedDateDesc(PostStatus.PUBLISHED));
+        LocalDate today = LocalDate.now(PUBLICATION_ZONE);
+        return toResponses(postRepository.findAllByStatusAndPublishedDateLessThanEqualOrderByPublishedDateDesc(
+                PostStatus.PUBLISHED, today));
     }
 
     public PostResponse findPublishedById(Long id) {
-        return postRepository.findByIdAndStatus(id, PostStatus.PUBLISHED)
+        LocalDate today = LocalDate.now(PUBLICATION_ZONE);
+        return postRepository.findByIdAndStatusAndPublishedDateLessThanEqual(id, PostStatus.PUBLISHED, today)
                 .map(this::toResponse)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Post not found"));
     }

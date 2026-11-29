@@ -13,14 +13,48 @@
   min-width: 0;
 }
 .back-link {
+  background: transparent;
+  border: 0;
   color: var(--muted);
+  cursor: pointer;
   display: inline-block;
+  font: inherit;
   font-size: 15px;
   margin: 20px 0;
+  padding: 0;
   text-decoration: none;
 }
 .back-link:hover {
   color: var(--coral);
+}
+.author-post-preview-notice {
+  background: #fff4e8;
+  border-block: 1px solid #e8cbb1;
+  color: var(--ink);
+  font-size: 14px;
+  padding: 12px clamp(20px, 3.75vw, 42px);
+  text-align: center;
+}
+.author-post-preview-unavailable {
+  margin: 80px auto;
+  max-width: 600px;
+  padding: 0 24px;
+  text-align: center;
+}
+.author-post-preview-unavailable h1 {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 36px;
+  font-weight: 400;
+}
+.author-post-preview-unavailable a {
+  background: var(--coral);
+  border: 0;
+  border-radius: 3px;
+  color: #fff;
+  display: inline-block;
+  padding: 10px 16px;
+  text-decoration: none;
 }
 .post-hero-image {
   display: block;

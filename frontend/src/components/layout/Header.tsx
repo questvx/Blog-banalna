@@ -5,6 +5,8 @@ type HeaderProps = {
 import './Header.css'
 
 function Header({ onSearchFocus }: HeaderProps) {
+  const currentPath = window.location.pathname
+
   return (
     <header className="site-header">
       <div className="header-socials"><a href="#instagram" aria-label="Instagram">◎</a><a href="#facebook" aria-label="Facebook">f</a></div>
@@ -12,9 +14,9 @@ function Header({ onSearchFocus }: HeaderProps) {
         <a className="wordmark" href="/" aria-label="Banalna i tyle - strona główna">banalna... i tyle</a>
         <p className="tagline">Codzienne inspiracje i nowości</p>
         <nav className="main-nav" aria-label="Główna nawigacja">
-          <a className="active" href="#najnowsze">Strona główna</a>
-          <a href="#o-mnie">O mnie</a>
-          <a href="#kontakt">Kontakt</a>
+          <a className={currentPath === '/' ? 'active' : ''} href="/#najnowsze">Strona główna</a>
+          <a className={currentPath === '/o-mnie' ? 'active' : ''} href="/o-mnie">O mnie</a>
+          <a className={currentPath === '/kontakt' ? 'active' : ''} href="/kontakt">Kontakt</a>
         </nav>
       </div>
       <button className="search-button" type="button" onClick={onSearchFocus} aria-label="Przejdź do wyszukiwarki">⌕</button>

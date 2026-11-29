@@ -9,6 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.time.Instant;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -24,16 +26,18 @@ class ImageStorageServiceTest {
 
     @Test
     void listsOnlyRegularFilesWithSupportedImageExtensions() throws IOException {
-        Files.write(uploadDirectory.resolve("00000000-0000-0000-0000-000000000002.webp"), new byte[] {1});
-        Files.write(uploadDirectory.resolve("00000000-0000-0000-0000-000000000001.jpg"), new byte[] {1});
+        Path oldestImage = Files.write(uploadDirectory.resolve("00000000-0000-0000-0000-000000000001.jpg"), new byte[] {1});
+        Path newestImage = Files.write(uploadDirectory.resolve("00000000-0000-0000-0000-000000000002.webp"), new byte[] {1});
+        Files.setLastModifiedTime(oldestImage, FileTime.from(Instant.parse("2026-01-01T00:00:00Z")));
+        Files.setLastModifiedTime(newestImage, FileTime.from(Instant.parse("2026-01-02T00:00:00Z")));
         Files.write(uploadDirectory.resolve("notes.txt"), new byte[] {1});
         Files.createDirectory(uploadDirectory.resolve("folder.png"));
 
         ImageStorageService service = new ImageStorageService(uploadDirectory.toString());
 
         assertEquals(List.of(
-                "/uploads/00000000-0000-0000-0000-000000000001.jpg",
-                "/uploads/00000000-0000-0000-0000-000000000002.webp"), service.list());
+                "/uploads/00000000-0000-0000-0000-000000000002.webp",
+                "/uploads/00000000-0000-0000-0000-000000000001.jpg"), service.list());
     }
 
     @Test

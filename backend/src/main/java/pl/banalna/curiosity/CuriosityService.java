@@ -1,5 +1,7 @@
 package pl.banalna.curiosity;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -9,6 +11,8 @@ import pl.banalna.post.PostStatus;
 
 @Service
 public class CuriosityService {
+
+    private static final ZoneId PUBLICATION_ZONE = ZoneId.of("Europe/Warsaw");
 
     private final CuriosityRepository curiosityRepository;
 
@@ -27,7 +31,9 @@ public class CuriosityService {
     }
 
     public List<CuriosityResponse> findPublished() {
-        return curiosityRepository.findAllByStatusOrderByCreatedAtDesc(PostStatus.PUBLISHED).stream()
+        LocalDateTime now = LocalDateTime.now(PUBLICATION_ZONE);
+        return curiosityRepository
+                .findAllByStatusAndCreatedAtLessThanEqualOrderByCreatedAtDesc(PostStatus.PUBLISHED, now).stream()
                 .map(CuriosityResponse::from)
                 .toList();
     }

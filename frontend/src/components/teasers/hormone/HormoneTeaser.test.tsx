@@ -1,10 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockResponse } from '../../../test/helpers'
 import { hormoneMoods } from './hormoneMoods'
 import HormoneTeaser from './HormoneTeaser'
 
 const fetchMock = vi.fn()
+const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
 
 function openHormoneOverlay() {
   const onToggle = vi.fn()
@@ -18,6 +19,15 @@ describe('HormoneTeaser', () => {
     fetchMock.mockReset()
     fetchMock.mockResolvedValue(mockResponse({ moods: [] }))
     vi.stubGlobal('fetch', fetchMock)
+    window.history.replaceState({}, '', '/')
+  })
+
+  afterEach(() => {
+    if (originalClipboard) {
+      Object.defineProperty(navigator, 'clipboard', originalClipboard)
+    } else {
+      Reflect.deleteProperty(navigator, 'clipboard')
+    }
   })
 
   it('opens the hormone overlay with every mood available', () => {
@@ -52,6 +62,30 @@ describe('HormoneTeaser', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('copies a shareable link to the selected mood and confirms it', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+    window.history.replaceState({}, '', '/o-mnie?ref=home#post-12')
+    openHormoneOverlay()
+    fireEvent.click(screen.getByRole('button', { name: /ZŁOŚNICA/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Wyślij znajomemu' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Skopiowano link')
+    const shareUrl = new URL(writeText.mock.calls[0][0])
+    expect(shareUrl.pathname).toBe('/o-mnie')
+    expect(shareUrl.searchParams.get('ref')).toBe('home')
+    expect(shareUrl.searchParams.get('hormon')).toBe('zlosnica')
+    expect(shareUrl.hash).toBe('')
+  })
+
+  it('opens the shared mood directly from a hormone link', async () => {
+    window.history.replaceState({}, '', '/?hormon=lokietka')
+    render(<HormoneTeaser isVisible={false} isDismissed={false} onToggle={vi.fn()} />)
+
+    expect(await screen.findByRole('heading', { name: 'ŁOKIEĆKA' })).toBeInTheDocument()
+    expect(screen.getByText('Najchętniej przytuliłabyś się do własnego łokcia i nie rozmawiała z nikim.')).toBeInTheDocument()
   })
 
   it('shows author-updated content in the public overlay', async () => {

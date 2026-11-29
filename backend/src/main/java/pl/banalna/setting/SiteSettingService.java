@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class SiteSettingService {
 
     private static final String HERO_MESSAGE_KEY = "hero-message";
+    private static final String ABOUT_CONTENT_KEY = "about-content";
     private static final String DEFAULT_HERO_MESSAGE =
             "„Dziś jestem zmotywowana tak samo jak moje kapcie;\ndo siedzenia i dumnego patrzenia na świat.”";
 
@@ -29,5 +30,20 @@ public class SiteSettingService {
         String normalizedMessage = message.trim();
         siteSettingRepository.save(new SiteSetting(HERO_MESSAGE_KEY, normalizedMessage));
         return new HeroMessageResponse(normalizedMessage);
+    }
+
+    @Transactional(readOnly = true)
+    public AboutContentResponse getAboutContent() {
+        String content = siteSettingRepository.findById(ABOUT_CONTENT_KEY)
+                .map(SiteSetting::getValue)
+                .orElse("");
+        return new AboutContentResponse(content);
+    }
+
+    @Transactional
+    public AboutContentResponse saveAboutContent(String content) {
+        String normalizedContent = content.trim();
+        siteSettingRepository.save(new SiteSetting(ABOUT_CONTENT_KEY, normalizedContent));
+        return new AboutContentResponse(normalizedContent);
     }
 }

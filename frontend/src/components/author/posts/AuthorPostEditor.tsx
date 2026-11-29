@@ -1,7 +1,8 @@
 import { useState, type FormEvent, type MouseEvent } from 'react'
 import { fetchAuthorImages } from '../../../api/authorMedia'
 import type { AuthorPost } from '../../../api/adminPosts'
-import { authorCategories, type AuthorPostForm } from './authorPostForm'
+import type { Post } from '../../../data/posts'
+import { authorCategories, authorPostFormToInput, type AuthorPostForm } from './authorPostForm'
 import AuthorImageUploader from '../media/AuthorImageUploader'
 import './AuthorPostEditor.css'
 
@@ -24,10 +25,22 @@ type AuthorPostEditorProps = {
   isSaving: boolean
   onChange: <K extends keyof AuthorPostForm>(key: K, value: AuthorPostForm[K]) => void
   onClose: () => void
+  onPreview: (post: Post, posts: Post[]) => string
+  onPreviewUpdate: (id: string, post: Post, posts: Post[]) => void
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
 }
 
-function AuthorPostEditor({ form, editingId, posts, isSaving, onChange, onClose, onSubmit }: AuthorPostEditorProps) {
+function AuthorPostEditor({
+  form,
+  editingId,
+  posts,
+  isSaving,
+  onChange,
+  onClose,
+  onPreview,
+  onPreviewUpdate,
+  onSubmit,
+}: AuthorPostEditorProps) {
   const [isImageUploading, setIsImageUploading] = useState(false)
   const [isImageLibraryOpen, setIsImageLibraryOpen] = useState(false)
   const [isImageLibraryLoading, setIsImageLibraryLoading] = useState(false)
@@ -40,7 +53,42 @@ function AuthorPostEditor({ form, editingId, posts, isSaving, onChange, onClose,
   const [recommendedPostId, setRecommendedPostId] = useState('')
   const [recommendationError, setRecommendationError] = useState('')
   const [recommendationCopied, setRecommendationCopied] = useState(false)
+  const [previewId, setPreviewId] = useState<string | null>(null)
+  const [previewError, setPreviewError] = useState('')
   const recommendedPosts = posts.filter((post) => post.status === 'PUBLISHED' && post.id !== editingId)
+
+  const createPreviewData = (previewForm: AuthorPostForm) => {
+    const input = authorPostFormToInput(previewForm)
+    const previewPost: Post = {
+      id: editingId ?? -1,
+      title: input.title,
+      excerpt: input.excerpt,
+      content: input.content,
+      date: input.date,
+      category: input.category,
+      image: input.image,
+      featured: input.featured,
+    }
+    const publishedPosts = posts
+      .filter((post) => post.status === 'PUBLISHED' && post.id !== previewPost.id)
+      .map(({ status: _status, ...post }) => post)
+
+    return { post: previewPost, posts: [previewPost, ...publishedPosts] }
+  }
+
+  const handleFormChange = <K extends keyof AuthorPostForm>(key: K, value: AuthorPostForm[K]) => {
+    onChange(key, value)
+    if (!previewId) return
+
+    const updatedForm: AuthorPostForm = { ...form, [key]: value }
+    const preview = createPreviewData(updatedForm)
+    try {
+      onPreviewUpdate(previewId, preview.post, preview.posts)
+      setPreviewError('')
+    } catch (updateError: unknown) {
+      setPreviewError(updateError instanceof Error ? updateError.message : 'Nie udało się odświeżyć podglądu.')
+    }
+  }
 
   const handleOpenImageLibrary = async () => {
     setIsImageLibraryOpen(true)
@@ -66,6 +114,16 @@ function AuthorPostEditor({ form, editingId, posts, isSaving, onChange, onClose,
       return
     }
     onSubmit(event)
+  }
+
+  const handlePreview = () => {
+    setPreviewError('')
+    try {
+      const preview = createPreviewData(form)
+      setPreviewId(onPreview(preview.post, preview.posts))
+    } catch (openError: unknown) {
+      setPreviewError(openError instanceof Error ? openError.message : 'Nie udało się otworzyć podglądu.')
+    }
   }
 
   const handleCopyLinkTag = async () => {
@@ -131,12 +189,12 @@ function AuthorPostEditor({ form, editingId, posts, isSaving, onChange, onClose,
         </div>
         <form className="author-editor-form" onSubmit={handleSubmit}>
           <label htmlFor="post-title">Tytuł</label>
-          <input id="post-title" required maxLength={255} value={form.title} onChange={(event) => onChange('title', event.target.value)} />
+          <input id="post-title" required maxLength={255} value={form.title} onChange={(event) => handleFormChange('title', event.target.value)} />
           <label htmlFor="post-excerpt">Nagłówek</label>
-          <textarea id="post-excerpt" required rows={2} value={form.excerpt} onChange={(event) => onChange('excerpt', event.target.value)} />
+          <textarea id="post-excerpt" required rows={2} value={form.excerpt} onChange={(event) => handleFormChange('excerpt', event.target.value)} />
           <label htmlFor="post-content">Treść <span>Enter = nowa linia, pusty wiersz = nowy akapit.</span></label>
           <div className="author-editor-content-layout">
-            <textarea className="author-editor-content" id="post-content" required rows={8} value={form.content} onChange={(event) => onChange('content', event.target.value)} />
+            <textarea className="author-editor-content" id="post-content" required rows={8} value={form.content} onChange={(event) => handleFormChange('content', event.target.value)} />
             <aside className="author-editor-html-help" aria-labelledby="author-editor-html-help-title">
               <h3 id="author-editor-html-help-title">Ściągawka HTML</h3>
               <p><code>&lt;b&gt;pogrubione&lt;/b&gt;</code></p>
@@ -226,11 +284,11 @@ function AuthorPostEditor({ form, editingId, posts, isSaving, onChange, onClose,
           <div className="author-editor-grid">
             <div>
               <label htmlFor="post-date">Data</label>
-              <input id="post-date" required type="date" value={form.date} onChange={(event) => onChange('date', event.target.value)} />
+              <input id="post-date" required type="date" value={form.date} onChange={(event) => handleFormChange('date', event.target.value)} />
             </div>
             <div>
               <label htmlFor="post-category">Kategoria</label>
-              <select id="post-category" value={form.category} onChange={(event) => onChange('category', event.target.value)}>
+              <select id="post-category" value={form.category} onChange={(event) => handleFormChange('category', event.target.value)}>
                 {authorCategories.map((category) => <option key={category} value={category}>{category}</option>)}
               </select>
             </div>
@@ -241,7 +299,7 @@ function AuthorPostEditor({ form, editingId, posts, isSaving, onChange, onClose,
             disabled={isSaving}
             isImageLibraryLoading={isImageLibraryLoading}
             onChooseFromLibrary={handleOpenImageLibrary}
-            onUploaded={(url) => onChange('image', url)}
+            onUploaded={(url) => handleFormChange('image', url)}
             onUploadingChange={setIsImageUploading}
           />
           {isImageLibraryOpen && (
@@ -265,7 +323,7 @@ function AuthorPostEditor({ form, editingId, posts, isSaving, onChange, onClose,
                       type="button"
                       aria-pressed={form.image === imageUrl}
                       onClick={() => {
-                        onChange('image', imageUrl)
+                        handleFormChange('image', imageUrl)
                         setIsImageLibraryOpen(false)
                       }}
                     >
@@ -278,7 +336,7 @@ function AuthorPostEditor({ form, editingId, posts, isSaving, onChange, onClose,
             </div>
           )}
           <label htmlFor="post-image">Adres obrazu</label>
-          <input id="post-image" required type="url" value={form.image} onChange={(event) => onChange('image', event.target.value)} />
+          <input id="post-image" required type="url" value={form.image} onChange={(event) => handleFormChange('image', event.target.value)} />
           <div className="author-editor-grid author-editor-options">
             <div className="author-editor-featured">
               <span>Wpis polecany</span>
@@ -288,20 +346,26 @@ function AuthorPostEditor({ form, editingId, posts, isSaving, onChange, onClose,
                 className={`author-editor-star ${form.featured ? 'is-active' : ''}`}
                 title={form.featured ? 'Usuń z polecanych' : 'Dodaj do polecanych'}
                 type="button"
-                onClick={() => onChange('featured', !form.featured)}
+                onClick={() => handleFormChange('featured', !form.featured)}
               >
                 <span aria-hidden="true">{form.featured ? '★' : '☆'}</span>
               </button>
             </div>
             <div>
               <label htmlFor="post-status">Status</label>
-              <select id="post-status" value={form.status} onChange={(event) => onChange('status', event.target.value as AuthorPostForm['status'])}>
+              <select id="post-status" value={form.status} onChange={(event) => handleFormChange('status', event.target.value as AuthorPostForm['status'])}>
                 <option value="DRAFT">Szkic</option>
                 <option value="PUBLISHED">Opublikowany</option>
               </select>
             </div>
           </div>
           <div className="author-editor-actions">
+            <div className="author-editor-preview-actions">
+              <button className="author-editor-preview-button" type="button" onClick={handlePreview} disabled={isSaving || isImageUploading}>
+                ↗ Zobacz podgląd wpisu
+              </button>
+              {previewError && <p className="author-editor-preview-error" role="alert">{previewError}</p>}
+            </div>
             <button className="author-editor-cancel" type="button" onClick={onClose} disabled={isSaving || isImageUploading}>Anuluj</button>
             <button className="author-dashboard-primary" type="submit" disabled={isSaving || isImageUploading}>
               {isImageUploading ? 'Wgrywam zdjęcie...' : isSaving ? 'Zapisuję...' : editingId === null ? 'Dodaj wpis' : 'Zapisz zmiany'}

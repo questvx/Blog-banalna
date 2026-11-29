@@ -13,9 +13,20 @@ type PostPageProps = {
   onRandomPost: () => void
   onShowRecommended: () => void
   showFeaturedOnly: boolean
+  isPreview?: boolean
 }
 
-function PostPage({ post, posts, categories, selectedCategories, onCategoryChange, onRandomPost, onShowRecommended, showFeaturedOnly }: PostPageProps) {
+function PostPage({
+  post,
+  posts,
+  categories,
+  selectedCategories,
+  onCategoryChange,
+  onRandomPost,
+  onShowRecommended,
+  showFeaturedOnly,
+  isPreview = false,
+}: PostPageProps) {
   const [searchValue, setSearchValue] = useState('')
   const searchRef = useRef<HTMLInputElement>(null)
 
@@ -27,7 +38,9 @@ function PostPage({ post, posts, categories, selectedCategories, onCategoryChang
     <div className="post-page-shell">
       <main className="post-page-layout">
         <article className="post-article">
-          <a className="back-link" href={showFeaturedOnly ? '#polecane' : '#najnowsze'}>← Wróć do wpisów</a>
+          {isPreview
+            ? <a className="back-link" href="/autorka">← Wróć do panelu autorki</a>
+            : <a className="back-link" href={showFeaturedOnly ? '#polecane' : '#najnowsze'}>← Wróć do wpisów</a>}
           <img className="post-hero-image" src={post.image} alt="" />
           <div className="post-article-content">
             <p className="post-article-category">{post.category}</p>

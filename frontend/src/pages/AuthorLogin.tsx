@@ -1,7 +1,19 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { getAuthorSession, loginAuthor, logoutAuthor, type AuthorSession } from '../api/auth'
 import { AuthorDashboard } from '../components/author'
+import AuthorPostPreviewPage from './AuthorPostPreviewPage'
+import type { Post } from '../data/posts'
+import {
+  authorPostPreviewStorageKey,
+  createAuthorPostPreviewId,
+  loadAuthorPostPreview,
+  removeAuthorPostPreview,
+  saveAuthorPostPreview,
+  type AuthorPostPreviewData,
+} from './authorPostPreviewStorage'
 import './AuthorLogin.css'
+
+const authorPostPreviewPath = '/autorka/podglad'
 
 function AuthorLogin() {
   const [session, setSession] = useState<AuthorSession | null>(null)
@@ -10,6 +22,14 @@ function AuthorLogin() {
   const [isCheckingSession, setIsCheckingSession] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const isPostPreview = window.location.pathname === authorPostPreviewPath
+  const [previewId] = useState<string | null>(() => (
+    isPostPreview ? new URLSearchParams(window.location.search).get('id') : null
+  ))
+  const [postPreview, setPostPreview] = useState<AuthorPostPreviewData | null>(null)
+  const [previewError, setPreviewError] = useState(
+    isPostPreview && !previewId ? 'Podgląd wygasł. Otwórz go ponownie z edytora wpisu.' : '',
+  )
 
   useEffect(() => {
     getAuthorSession()
@@ -19,6 +39,48 @@ function AuthorLogin() {
       })
       .finally(() => setIsCheckingSession(false))
   }, [])
+
+  useEffect(() => {
+    if (!previewId) return
+
+    const refreshPreview = () => {
+      try {
+        const preview = loadAuthorPostPreview(previewId)
+        setPostPreview(preview)
+        setPreviewError(preview ? '' : 'Podgląd wygasł. Otwórz go ponownie z edytora wpisu.')
+      } catch (loadError: unknown) {
+        setPreviewError(loadError instanceof Error ? loadError.message : 'Nie udało się odczytać podglądu.')
+      }
+    }
+
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === authorPostPreviewStorageKey(previewId)) refreshPreview()
+    }
+
+    refreshPreview()
+    window.addEventListener('storage', handleStorage)
+    return () => window.removeEventListener('storage', handleStorage)
+  }, [previewId])
+
+  const handlePreviewPost = (post: Post, posts: Post[]) => {
+    const id = createAuthorPostPreviewId()
+    const preview = { post, posts }
+    saveAuthorPostPreview(id, preview)
+
+    try {
+      const previewWindow = window.open(`${authorPostPreviewPath}?id=${encodeURIComponent(id)}`, '_blank')
+      if (!previewWindow) throw new Error('Przeglądarka zablokowała otwarcie nowej karty podglądu.')
+      previewWindow.opener = null
+      return id
+    } catch (openError: unknown) {
+      removeAuthorPostPreview(id)
+      throw openError
+    }
+  }
+
+  const handleUpdatePostPreview = (id: string, post: Post, posts: Post[]) => {
+    saveAuthorPostPreview(id, { post, posts })
+  }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -52,7 +114,29 @@ function AuthorLogin() {
   }
 
   if (session) {
-    return <AuthorDashboard session={session} error={error} isLoggingOut={isSubmitting} onLogout={handleLogout} />
+    if (isPostPreview) {
+      return postPreview ? (
+        <AuthorPostPreviewPage post={postPreview.post} posts={postPreview.posts} />
+      ) : (
+        <main className="author-post-preview-unavailable">
+          <p className="author-login-eyebrow">Strefa autorki</p>
+          <h1>Podgląd nie jest już dostępny</h1>
+          <p>{previewError || 'Otwórz podgląd ponownie bezpośrednio z edytora wpisu.'}</p>
+          <a href="/autorka">Wróć do panelu autorki</a>
+        </main>
+      )
+    }
+
+    return (
+      <AuthorDashboard
+        session={session}
+        error={error}
+        isLoggingOut={isSubmitting}
+        onLogout={handleLogout}
+        onPreviewPost={handlePreviewPost}
+        onUpdatePostPreview={handleUpdatePostPreview}
+      />
+    )
   }
 
   return (
