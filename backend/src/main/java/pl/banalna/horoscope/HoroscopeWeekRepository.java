@@ -10,4 +10,6 @@ public interface HoroscopeWeekRepository extends JpaRepository<HoroscopeWeek, Lo
     List<HoroscopeWeek> findAllByOrderByWeekStartAsc();
 
     Optional<HoroscopeWeek> findByWeekStart(LocalDate weekStart);
+
+    Optional<HoroscopeWeek> findFirstByWeekStartLessThanEqualOrderByWeekStartDesc(LocalDate weekStart);
 }

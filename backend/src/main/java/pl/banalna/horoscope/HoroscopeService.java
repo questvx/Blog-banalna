@@ -32,10 +32,10 @@ public class HoroscopeService {
     public HoroscopeWeekResponse findCurrent() {
         LocalDate weekStart = LocalDate.now(ZoneId.of("Europe/Warsaw"))
                 .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-        return horoscopeWeekRepository.findByWeekStart(weekStart)
+        return horoscopeWeekRepository.findFirstByWeekStartLessThanEqualOrderByWeekStartDesc(weekStart)
                 .map(HoroscopeWeekResponse::from)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "No horoscope has been published for the current week."));
+                        HttpStatus.NOT_FOUND, "No horoscope has been published yet."));
     }
 
     @Transactional
