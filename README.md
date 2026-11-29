@@ -71,6 +71,16 @@ docker compose -p blog-banalna-v2 down
 
 Do not add `-v` if you want to keep its data. To update the existing version instead, continue using `docker compose up --build -d` without `-p`; it will keep using the existing project's volumes.
 
+If this version was originally started with a custom project name such as `blog-banalna-v2`, keep using that same name when updating from a new ZIP:
+
+```powershell
+$env:APP_PORT = '8089'
+docker compose -p blog-banalna-v2 up --build -d
+Remove-Item Env:APP_PORT
+```
+
+Changing the project name does not delete the old volumes, but Compose will attach a different (possibly empty) database and uploads volume.
+
 ### Prerequisites
 
 - JDK 21 and Maven
