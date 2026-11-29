@@ -1,7 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { mockResponse } from '../../../test/helpers'
 import { hormoneMoods } from './hormoneMoods'
 import HormoneTeaser from './HormoneTeaser'
+
+const fetchMock = vi.fn()
 
 function openHormoneOverlay() {
   const onToggle = vi.fn()
@@ -11,6 +14,12 @@ function openHormoneOverlay() {
 }
 
 describe('HormoneTeaser', () => {
+  beforeEach(() => {
+    fetchMock.mockReset()
+    fetchMock.mockResolvedValue(mockResponse({ moods: [] }))
+    vi.stubGlobal('fetch', fetchMock)
+  })
+
   it('opens the hormone overlay with every mood available', () => {
     openHormoneOverlay()
 
@@ -43,5 +52,23 @@ describe('HormoneTeaser', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('shows author-updated content in the public overlay', async () => {
+    fetchMock.mockResolvedValueOnce(mockResponse({
+      moods: [{
+        id: 'zlosnica',
+        name: 'NOWA ZŁOŚNICA',
+        shortDescription: 'Nowy krótki opis.',
+        sections: [{ paragraphs: ['Nowy pełny opis.'] }],
+      }],
+    }))
+
+    openHormoneOverlay()
+
+    const updatedMood = await screen.findByRole('button', { name: /NOWA ZŁOŚNICA/ })
+    expect(updatedMood).toHaveTextContent('Nowy krótki opis.')
+    fireEvent.click(updatedMood)
+    expect(await screen.findByText('Nowy pełny opis.')).toBeInTheDocument()
   })
 })

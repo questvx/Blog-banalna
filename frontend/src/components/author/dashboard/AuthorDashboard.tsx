@@ -18,6 +18,7 @@ import {
 import type { AuthorSession } from '../../../api/auth'
 import AuthorPostFilters, { type FeaturedFilter, type PostDateSort } from '../posts/AuthorPostFilters'
 import AuthorHeroMessageEditor from '../hero-message/AuthorHeroMessageEditor'
+import AuthorHormoneEditor from '../hormones/AuthorHormoneEditor'
 import AuthorPostEditor from '../posts/AuthorPostEditor'
 import AuthorHoroscopeEditor from '../horoscopes/AuthorHoroscopeEditor'
 import AuthorHoroscopeList from '../horoscopes/AuthorHoroscopeList'
@@ -41,13 +42,14 @@ type AuthorDashboardProps = {
 }
 
 const uploadedImagesPath = '/autorka/wgrane-zdjecia'
-const dashboardTabs = ['posts', 'heroMessage', 'horoscope', 'images'] as const
+const dashboardTabs = ['posts', 'heroMessage', 'horoscope', 'hormones', 'images'] as const
 type DashboardTab = (typeof dashboardTabs)[number]
 const INITIAL_HOROSCOPE_WEEKS = 12
 const curiosityCategory = 'ciekawostka'
 const dashboardTabLabels: Record<DashboardTab, string> = {
   posts: 'Posty',
   horoscope: 'Horoskopy',
+  hormones: 'Hormony',
   heroMessage: 'Wiadomość',
   images: 'Wgrane zdjęcia',
 }
@@ -56,7 +58,7 @@ function getInitialDashboardTab(): DashboardTab {
   if (window.location.pathname === uploadedImagesPath) return 'images'
 
   const requestedTab = new URLSearchParams(window.location.search).get('tab')
-  if (requestedTab === 'horoscope' || requestedTab === 'heroMessage') return requestedTab
+  if (requestedTab === 'horoscope' || requestedTab === 'heroMessage' || requestedTab === 'hormones') return requestedTab
   return 'posts'
 }
 
@@ -406,6 +408,18 @@ function AuthorDashboard({ session, error: sessionError, onLogout, isLoggingOut 
           >
             Horoskopy
           </button>
+          <button
+            id="author-tab-hormones"
+            className="author-dashboard-tab"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'hormones'}
+            aria-controls="author-tabpanel"
+            tabIndex={activeTab === 'hormones' ? 0 : -1}
+            onClick={() => handleTabChange('hormones')}
+          >
+            Hormony
+          </button>
           <a
             id="author-tab-images"
             className="author-dashboard-tab author-dashboard-tab-link"
@@ -488,6 +502,8 @@ function AuthorDashboard({ session, error: sessionError, onLogout, isLoggingOut 
                 Pokaż kolejne tygodnie
               </button>
             </>
+          ) : activeTab === 'hormones' ? (
+            <AuthorHormoneEditor />
           ) : (
             <AuthorHeroMessageEditor />
           )}

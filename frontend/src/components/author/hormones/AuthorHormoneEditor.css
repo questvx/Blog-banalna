@@ -1,0 +1,109 @@
+.author-hormone-editor {
+  background: var(--author-surface);
+  border: 1px solid var(--author-line);
+  padding: 28px;
+}
+
+.author-hormone-editor h2 {
+  color: var(--author-ink);
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 500;
+  margin: 0 0 8px;
+}
+
+.author-hormone-intro {
+  color: var(--author-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 20px;
+}
+
+.author-hormone-list {
+  border-top: 1px solid var(--author-line);
+}
+
+.author-hormone-mood {
+  border: 1px solid var(--author-line);
+  border-top: 0;
+}
+
+.author-hormone-mood summary {
+  color: var(--author-ink);
+  cursor: pointer;
+  font-family: var(--serif);
+  font-size: 18px;
+  padding: 16px 18px;
+}
+
+.author-hormone-mood summary:focus-visible {
+  outline: 2px solid var(--author-blue);
+  outline-offset: -2px;
+}
+
+.author-hormone-fields {
+  display: grid;
+  gap: 8px;
+  padding: 0 18px 20px;
+}
+
+.author-hormone-fields > label,
+.author-hormone-section label {
+  color: var(--author-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.author-hormone-fields input,
+.author-hormone-fields textarea {
+  border: 1px solid var(--author-line);
+  border-radius: 2px;
+  color: var(--author-ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 9px 11px;
+  width: 100%;
+}
+
+.author-hormone-fields textarea {
+  resize: vertical;
+}
+
+.author-hormone-fields input:focus-visible,
+.author-hormone-fields textarea:focus-visible {
+  outline: 2px solid var(--author-blue);
+  outline-offset: 2px;
+}
+
+.author-hormone-section {
+  border: 1px solid var(--author-line);
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 16px;
+}
+
+.author-hormone-section legend {
+  color: var(--author-muted);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 6px;
+}
+
+.author-hormone-form-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+@media (max-width: 480px) {
+  .author-hormone-editor {
+    padding: 20px 16px;
+  }
+
+  .author-hormone-fields {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+}

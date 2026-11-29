@@ -65,6 +65,18 @@ describe('AuthorDashboard', () => {
     expect(screen.getByRole('status')).toHaveTextContent('1 z 3 wpisów')
   })
 
+  it('opens the hormone content editor from its dashboard tab', async () => {
+    renderDashboard([])
+    await screen.findByRole('button', { name: '+ Nowy wpis' })
+    fetchMock.mockResolvedValueOnce(mockResponse({ moods: [] }))
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Hormony' }))
+
+    expect(await screen.findByRole('heading', { name: 'Treści hormonów' })).toBeInTheDocument()
+    await screen.findAllByLabelText('Krótki opis')
+    expect(fetchMock.mock.calls[3][0]).toBe('/api/admin/hormones')
+  })
+
   it('creates a post and adds the saved result to the list', async () => {
     const savedPost = authorPost({ id: 3, title: 'Nowy artykuł' })
     renderDashboard([])

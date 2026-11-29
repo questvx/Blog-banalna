@@ -5,6 +5,16 @@
   margin: 0 0 20px;
 }
 
+.hormone-content-error {
+  background: rgba(255, 241, 239, 0.94);
+  border-left: 3px solid #bf5a4b;
+  color: #8a3027;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 16px;
+  padding: 10px 13px;
+}
+
 .hormone-mood-grid {
   display: grid;
   gap: 12px;

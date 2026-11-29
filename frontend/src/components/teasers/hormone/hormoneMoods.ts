@@ -3,18 +3,10 @@ import lokietkaImage from './images/lokiecka.png'
 import krolowaSwiataImage from './images/krolowaswiata.png'
 import placzkaImage from './images/placzka.png'
 import zlosnicaImage from './images/zlosnica.png'
+import type { HormoneMoodContent } from '../../../api/adminHormones'
 
-export type HormoneMoodSection = {
-  heading?: string;
-  paragraphs: string[];
-}
-
-export type HormoneMood = {
-  id: string;
-  name: string;
-  shortDescription: string;
-  sections: HormoneMoodSection[];
-  image?: string;
+export type HormoneMood = HormoneMoodContent & {
+  image?: string
 }
 
 export const hormoneMoods: HormoneMood[] = [
@@ -122,3 +114,26 @@ export const hormoneMoods: HormoneMood[] = [
     ],
   },
 ]
+
+export function applyHormoneContent(content: HormoneMoodContent[]): HormoneMood[] {
+  const contentById = new Map(content.map((mood) => [mood.id, mood]))
+
+  return hormoneMoods.map((defaultMood) => {
+    const savedMood = contentById.get(defaultMood.id)
+    return savedMood
+      ? { ...defaultMood, ...savedMood, image: defaultMood.image }
+      : defaultMood
+  })
+}
+
+export function toHormoneContent(moods: HormoneMood[]): HormoneMoodContent[] {
+  return moods.map(({ id, name, shortDescription, sections }) => ({
+    id,
+    name,
+    shortDescription,
+    sections: sections.map(({ heading, paragraphs }) => ({
+      heading,
+      paragraphs: [...paragraphs],
+    })),
+  }))
+}

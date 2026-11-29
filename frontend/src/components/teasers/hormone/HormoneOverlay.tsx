@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { fetchHormoneContent } from '../../../api/adminHormones'
 import TeaserOverlay from '../shared/TeaserOverlay'
-import { hormoneMoods, type HormoneMood } from './hormoneMoods'
+import { applyHormoneContent, hormoneMoods, type HormoneMood } from './hormoneMoods'
 import './HormoneOverlay.css'
 
 type HormoneOverlayProps = {
@@ -9,6 +10,26 @@ type HormoneOverlayProps = {
 
 function HormoneOverlay({ onClose }: HormoneOverlayProps) {
   const [selectedMood, setSelectedMood] = useState<HormoneMood | null>(null)
+  const [moods, setMoods] = useState(hormoneMoods)
+  const [loadError, setLoadError] = useState('')
+
+  useEffect(() => {
+    let isActive = true
+
+    fetchHormoneContent()
+      .then(({ moods: savedMoods }) => {
+        if (isActive) setMoods(applyHormoneContent(savedMoods))
+      })
+      .catch((error: unknown) => {
+        if (isActive) {
+          setLoadError(error instanceof Error ? error.message : 'Nie udało się pobrać treści hormonów.')
+        }
+      })
+
+    return () => {
+      isActive = false
+    }
+  }, [])
 
   return (
     <TeaserOverlay
@@ -17,6 +38,11 @@ function HormoneOverlay({ onClose }: HormoneOverlayProps) {
       theme="hormone"
       onClose={onClose}
     >
+      {loadError && (
+        <p className="hormone-content-error" role="alert">
+          Nie udało się pobrać zapisanych treści. Wyświetlam wersję domyślną.
+        </p>
+      )}
       {selectedMood ? (
         <section className="hormone-mood-detail" aria-live="polite" aria-labelledby="hormone-mood-title">
           {selectedMood.image && (
@@ -42,7 +68,7 @@ function HormoneOverlay({ onClose }: HormoneOverlayProps) {
         <>
           <p className="hormone-overlay-prompt">Kim jesteś dzisiaj?</p>
           <div className="hormone-mood-grid" role="group" aria-label="Wybierz swój nastrój">
-            {hormoneMoods.map((mood) => (
+            {moods.map((mood) => (
               <button
                 key={mood.id}
                 className="hormone-mood-choice"
