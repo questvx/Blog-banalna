@@ -1,6 +1,6 @@
 .site-header {
   align-items: center;
-  background: linear-gradient(180deg, #fbffff 0%, #e9f8f8 100%);
+  background: url("/tlo1.jpeg") center 58% / cover no-repeat;
   box-shadow: 0px -10px 20px 2px rgb(141, 168, 173);
   display: flex;
   height: clamp(100px, 17vh, 153px);

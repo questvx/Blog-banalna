@@ -1,9 +1,6 @@
 .welcome-banner {
   align-items: center;
-  background:
-    linear-gradient(40deg, rgba(212, 252, 255, 0.8), transparent 70.71%),
-    linear-gradient(90deg, rgba(251, 252, 252, 0.8), transparent 70.71%),
-    linear-gradient(180deg, rgba(227, 255, 254, 0.8));
+  background: url("/tlo2.jpg") center 58% / cover no-repeat;
   border-radius: 12px;
   display: flex;
   gap: 18px;
@@ -26,6 +23,8 @@
   line-height: 1.35;
   margin: 0;
   white-space: pre-line;
+  letter-spacing: 0.02em;
+  font-weight: 1000;
 }
 .welcome-message-error {
   color: #756f68;
@@ -34,7 +33,7 @@
   margin-top: 4px;
 }
 .welcome-sun {
-  color: #f4c451;
+  color: #f4c35100;
   font-size: 52px;
   line-height: 1;
 }
@@ -51,10 +50,10 @@
     padding: 15px;
   }
   .welcome-banner h1 {
-    font-size: 16px;
+    font-size: 18px;
   }
   .welcome-banner p {
-    font-size: 13px;
+    font-size: 16px;
   }
   .welcome-banner p br {
     display: none;
