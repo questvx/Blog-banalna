@@ -93,16 +93,10 @@ jobs:
           OVH_HOST: ${{ secrets.OVH_HOST }}
           OVH_USER: ${{ secrets.OVH_USER }}
         run: |
-          ssh "$OVH_USER@$OVH_HOST" 'mkdir -p /opt/banalna/app'
-          rsync -az --delete \
-            --exclude='.env' \
-            --exclude='.git/' \
-            --exclude='pliki autorki/' \
-            --exclude='backend/uploads/' \
-            --exclude='**/node_modules/' \
-            --exclude='**/target/' \
-            --exclude='**/dist/' \
-            ./ "$OVH_USER@$OVH_HOST:/opt/banalna/app/"
+          git archive --format=tar HEAD |
+            gzip -1 |
+            ssh "$OVH_USER@$OVH_HOST" \
+              'mkdir -p /opt/banalna/app && tar -xzf - -C /opt/banalna/app'
 
       - name: Deploy on OVH VPS
         env:
