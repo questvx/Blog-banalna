@@ -39,7 +39,16 @@ if [[ -e "$DATABASE_DUMP" || -e "$UPLOADS_DIR" ]]; then
       --volume banalna_uploads:/destination \
       --volume "$UPLOADS_DIR:/source:ro" \
       alpine:3.21 \
-      sh -ec 'cp -an /source/. /destination/ && chown -R 10001:10001 /destination'
+      sh -ec '
+        for source in /source/*; do
+          [ -f "$source" ] || continue
+          target="/destination/${source##*/}"
+          if [ ! -e "$target" ]; then
+            cp -a "$source" "$target"
+          fi
+        done
+        chown -R 10001:10001 /destination
+      '
     touch "$INITIAL_DATA_DIR/.uploads-imported"
   fi
 fi
