@@ -87,4 +87,30 @@ describe('blog application', () => {
     expect(screen.queryByRole('heading', { name: 'Ciekawostka' })).not.toBeInTheDocument()
     vi.restoreAllMocks()
   })
+
+  it('renders the author about page from the public content endpoint', async () => {
+    window.history.replaceState({}, '', '/o-mnie')
+    fetchMock.mockReset()
+    fetchMock.mockResolvedValueOnce(mockResponse({ content: 'Kilka słów o mnie.' }))
+
+    render(<App />)
+
+    expect(await screen.findByRole('heading', { name: 'O mnie' })).toBeInTheDocument()
+    expect(await screen.findByText('Kilka słów o mnie.')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledWith('/api/about')
+    expect(screen.getByRole('link', { name: 'O mnie' })).toHaveClass('active')
+  })
+
+  it('shows the contact email without requesting blog data', () => {
+    window.history.replaceState({}, '', '/kontakt')
+    fetchMock.mockReset()
+
+    render(<App />)
+
+    expect(screen.getByRole('heading', { name: 'Kontakt' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'banalnaityle@gmail.com' }))
+      .toHaveAttribute('href', 'mailto:banalnaityle@gmail.com')
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(screen.getByRole('link', { name: 'Kontakt' })).toHaveClass('active')
+  })
 })

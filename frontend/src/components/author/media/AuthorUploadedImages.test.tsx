@@ -94,7 +94,7 @@ async function renderImageLibrary(images = [imageUrl], posts: AuthorPost[] = [])
   mockedFetchPosts.mockResolvedValue(posts)
   mockedFetchCardCrops.mockResolvedValue(cardCrops)
   render(<AuthorUploadedImages />)
-  await screen.findByText('Nie jest używane w żadnym wpisie.')
+  await screen.findAllByText('Nie jest używane w żadnym wpisie.')
 }
 
 describe('AuthorUploadedImages', () => {
@@ -202,6 +202,31 @@ describe('AuthorUploadedImages', () => {
     expect(await screen.findByText('Zdjęcie przeskalowano do 600 × 400 px.')).toBeInTheDocument()
     expect(mockedCreateScaledImage).toHaveBeenCalledWith(imageUrl, 50)
     expect(mockedReplaceImage).toHaveBeenCalledOnce()
+  })
+
+  it('moves a replaced image to the top of the date-sorted library', async () => {
+    const newestImageUrl = 'https://blog.example/uploads/newest.png'
+    const olderImageUrl = 'https://blog.example/uploads/older.png'
+    mockedCreateScaledImage.mockResolvedValue({
+      file: new File(['scaled'], 'older.png', { type: 'image/png' }),
+      width: 600,
+      height: 400,
+    })
+    mockedReplaceImage.mockResolvedValue(olderImageUrl)
+    await renderImageLibrary([newestImageUrl, olderImageUrl])
+
+    const olderCard = screen.getByAltText('Wgrane zdjęcie 2').parentElement?.parentElement
+    if (!olderCard) throw new Error('Missing image card.')
+    const olderImage = within(olderCard).getByRole('img', { name: 'Wgrane zdjęcie 2' })
+    Object.defineProperty(olderImage, 'naturalWidth', { configurable: true, value: 1200 })
+    Object.defineProperty(olderImage, 'naturalHeight', { configurable: true, value: 800 })
+    fireEvent.load(olderImage)
+    fireEvent.click(within(olderCard).getByRole('button', { name: 'Skaluj zdjęcie' }))
+    fireEvent.change(screen.getByLabelText('Skala (10–500%)'), { target: { value: '50' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Zastosuj rozmiar' }))
+
+    expect(await screen.findByText('Zdjęcie przeskalowano do 600 × 400 px.')).toBeInTheDocument()
+    expect(screen.getByAltText('Wgrane zdjęcie 1')).toHaveAttribute('src', expect.stringContaining('older.png'))
   })
 
   it('saves a crop and updates the library status', async () => {

@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react'
 import { fetchHormoneContent } from '../../../api/adminHormones'
 import TeaserOverlay from '../shared/TeaserOverlay'
-import { applyHormoneContent, hormoneMoods, type HormoneMood } from './hormoneMoods'
+import { applyHormoneContent, hormoneMoods } from './hormoneMoods'
 import './HormoneOverlay.css'
 
 type HormoneOverlayProps = {
   onClose: () => void
+  initialMoodId?: string
 }
 
-function HormoneOverlay({ onClose }: HormoneOverlayProps) {
-  const [selectedMood, setSelectedMood] = useState<HormoneMood | null>(null)
+function HormoneOverlay({ onClose, initialMoodId }: HormoneOverlayProps) {
+  const [selectedMoodId, setSelectedMoodId] = useState<string | null>(initialMoodId ?? null)
   const [moods, setMoods] = useState(hormoneMoods)
   const [loadError, setLoadError] = useState('')
+  const [isLinkCopied, setIsLinkCopied] = useState(false)
+  const [shareError, setShareError] = useState('')
+  const selectedMood = moods.find((mood) => mood.id === selectedMoodId) ?? null
 
   useEffect(() => {
     let isActive = true
@@ -30,6 +34,23 @@ function HormoneOverlay({ onClose }: HormoneOverlayProps) {
       isActive = false
     }
   }, [])
+
+  const handleShareMood = async () => {
+    if (!selectedMood) return
+
+    const shareUrl = new URL(window.location.href)
+    shareUrl.hash = ''
+    shareUrl.searchParams.set('hormon', selectedMood.id)
+
+    try {
+      await navigator.clipboard.writeText(shareUrl.toString())
+      setIsLinkCopied(true)
+      setShareError('')
+    } catch {
+      setIsLinkCopied(false)
+      setShareError('Nie udało się skopiować linku. Sprawdź uprawnienia przeglądarki do schowka.')
+    }
+  }
 
   return (
     <TeaserOverlay
@@ -62,6 +83,13 @@ function HormoneOverlay({ onClose }: HormoneOverlayProps) {
                 ))}
               </div>
             ))}
+            <div className="hormone-share-actions">
+              <button className="hormone-share-button" type="button" onClick={handleShareMood}>
+                Wyślij znajomemu
+              </button>
+              {isLinkCopied && <p className="hormone-share-success" role="status">Skopiowano link</p>}
+              {shareError && <p className="hormone-share-error" role="alert">{shareError}</p>}
+            </div>
           </div>
         </section>
       ) : (
@@ -73,7 +101,11 @@ function HormoneOverlay({ onClose }: HormoneOverlayProps) {
                 key={mood.id}
                 className="hormone-mood-choice"
                 type="button"
-                onClick={() => setSelectedMood(mood)}
+                onClick={() => {
+                  setSelectedMoodId(mood.id)
+                  setIsLinkCopied(false)
+                  setShareError('')
+                }}
               >
                 <img className="hormone-mood-choice-image" src={mood.image} alt={mood.name} />
                 <span>{mood.shortDescription}</span>

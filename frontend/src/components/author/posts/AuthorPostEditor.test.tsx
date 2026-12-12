@@ -15,6 +15,8 @@ function renderEditor(
 ) {
   const onChange = vi.fn()
   const onClose = vi.fn()
+  const onPreview = vi.fn().mockReturnValue('preview-id')
+  const onPreviewUpdate = vi.fn()
   const onSubmit = vi.fn((event: FormEvent<HTMLFormElement>) => event.preventDefault())
 
   render(
@@ -25,11 +27,13 @@ function renderEditor(
       isSaving={false}
       onChange={onChange}
       onClose={onClose}
+      onPreview={onPreview}
+      onPreviewUpdate={onPreviewUpdate}
       onSubmit={onSubmit}
     />,
   )
 
-  return { onChange, onClose, onSubmit }
+  return { onChange, onClose, onPreview, onPreviewUpdate, onSubmit }
 }
 
 afterEach(() => {
@@ -123,5 +127,59 @@ describe('AuthorPostEditor', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Anuluj' }))
 
     expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('passes the current unsaved form to the private preview', () => {
+    const form: AuthorPostForm = {
+      ...createEmptyAuthorPostForm(),
+      title: 'Wpis w podglądzie',
+      excerpt: 'Krótki opis.',
+      content: 'Pierwszy akapit.\n\nDrugi akapit.',
+      date: '2026-12-12',
+      category: 'kuchnia',
+      image: 'https://example.com/obraz.jpg',
+      featured: true,
+    }
+    const publishedPost: AuthorPost = {
+      id: 21,
+      title: 'Opublikowany wpis',
+      excerpt: 'Opis.',
+      content: ['Treść.'],
+      date: '2026-10-01',
+      category: 'inne',
+      image: '/uploads/published.jpg',
+      status: 'PUBLISHED',
+    }
+    const { onPreview } = renderEditor(form, [publishedPost], null)
+
+    fireEvent.click(screen.getByRole('button', { name: /Zobacz podgląd wpisu/ }))
+
+    expect(onPreview).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: -1,
+        title: 'Wpis w podglądzie',
+        content: ['Pierwszy akapit.', 'Drugi akapit.'],
+        date: '2026-12-12',
+      }),
+      expect.arrayContaining([
+        expect.objectContaining({ title: 'Wpis w podglądzie' }),
+        expect.objectContaining({ id: 21, title: 'Opublikowany wpis' }),
+      ]),
+    )
+    expect(screen.getByRole('button', { name: /Zobacz podgląd wpisu/ }).closest('.author-editor-actions')).toBeInTheDocument()
+  })
+
+  it('updates an already opened preview when the form changes', () => {
+    const { onPreview, onPreviewUpdate } = renderEditor()
+
+    fireEvent.click(screen.getByRole('button', { name: /Zobacz podgląd wpisu/ }))
+    fireEvent.change(screen.getByLabelText('Tytuł'), { target: { value: 'Nowszy tytuł' } })
+
+    expect(onPreviewUpdate).toHaveBeenCalledWith(
+      'preview-id',
+      expect.objectContaining({ title: 'Nowszy tytuł' }),
+      expect.any(Array),
+    )
+    expect(onPreview).toHaveBeenCalledOnce()
   })
 })

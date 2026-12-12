@@ -28,6 +28,8 @@ function renderDashboard(posts: AuthorPost[], curiosities: AdminCuriosity[] = []
       error=""
       onLogout={vi.fn()}
       isLoggingOut={false}
+      onPreviewPost={vi.fn()}
+      onUpdatePostPreview={vi.fn()}
     />,
   )
 }
@@ -75,6 +77,17 @@ describe('AuthorDashboard', () => {
     expect(await screen.findByRole('heading', { name: 'Treści hormonów' })).toBeInTheDocument()
     await screen.findAllByLabelText('Krótki opis')
     expect(fetchMock.mock.calls[3][0]).toBe('/api/admin/hormones')
+  })
+
+  it('opens the about page editor from its dashboard tab', async () => {
+    renderDashboard([])
+    await screen.findByRole('button', { name: '+ Nowy wpis' })
+    fetchMock.mockResolvedValueOnce(mockResponse({ content: 'Moja historia.' }))
+
+    fireEvent.click(screen.getByRole('tab', { name: 'O mnie' }))
+
+    expect(await screen.findByLabelText('Treść strony O mnie')).toHaveValue('Moja historia.')
+    expect(fetchMock.mock.calls[3][0]).toBe('/api/admin/about')
   })
 
   it('creates a post and adds the saved result to the list', async () => {

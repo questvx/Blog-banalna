@@ -58,7 +58,7 @@ export function getCropImageElementStyle(rect: NormalizedCropRect): CSSPropertie
     height: `${100 / rect.height}%`,
     left: `${-rect.x * 100 / rect.width}%`,
     maxWidth: 'none',
-    objectFit: 'fill',
+    objectFit: 'cover',
     position: 'absolute',
     top: `${-rect.y * 100 / rect.height}%`,
     width: `${100 / rect.width}%`,

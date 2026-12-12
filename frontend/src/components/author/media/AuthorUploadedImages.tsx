@@ -182,6 +182,7 @@ function AuthorUploadedImages() {
     try {
       const scaledImage = await createScaledImage(imageUrl, percentage)
       await replaceAuthorImage(imageUrl, scaledImage.file)
+      setImages((current) => [imageUrl, ...current.filter((image) => image !== imageUrl)])
       setImageVersions((current) => ({ ...current, [imageUrl]: Date.now() }))
       setImageDimensions((current) => ({
         ...current,
@@ -225,6 +226,7 @@ function AuthorUploadedImages() {
     setIsProcessingImage(true)
     try {
       await replaceAuthorImage(croppingImage, croppedImage.file)
+      setImages((current) => [croppingImage, ...current.filter((image) => image !== croppingImage)])
       setImageVersions((current) => ({ ...current, [croppingImage]: Date.now() }))
       setImageDimensions((current) => ({
         ...current,

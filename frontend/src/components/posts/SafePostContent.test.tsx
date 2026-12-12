@@ -52,7 +52,7 @@ describe('SafePostContent', () => {
     )
     const recommendationLink = container.querySelector('.post-recommendation-link')
 
-    expect(container.querySelector('.post-recommendation-label')).toHaveTextContent('Rzuć okiem też na:')
+    expect(container.querySelector('.post-recommendation-label')).toHaveTextContent('Polecam przeczytać:')
     expect(recommendationLink).toHaveAttribute('href', '#post-42')
     expect(recommendationLink?.querySelector('img')).toHaveAttribute('src', '/uploads/post.jpg')
     expect(recommendationLink).toHaveTextContent('Post do polecenia')

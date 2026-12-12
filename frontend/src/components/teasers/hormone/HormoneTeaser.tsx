@@ -1,10 +1,13 @@
 import { useCallback, useState } from 'react'
 import type { TeaserProps } from '../shared/TeaserTypes'
 import HormoneOverlay from './HormoneOverlay'
+import { hormoneMoods } from './hormoneMoods'
 import './HormoneTeaser.css'
 
 function HormoneTeaser({ isVisible, isDismissed, onToggle }: TeaserProps) {
-  const [isOverlayOpen, setIsOverlayOpen] = useState(false)
+  const requestedMoodId = new URLSearchParams(window.location.search).get('hormon')
+  const initialMoodId = hormoneMoods.some((mood) => mood.id === requestedMoodId) ? requestedMoodId ?? undefined : undefined
+  const [isOverlayOpen, setIsOverlayOpen] = useState(initialMoodId !== undefined)
   const closeOverlay = useCallback(() => setIsOverlayOpen(false), [])
   const isOpen = isVisible && !isDismissed
   const teaserClassName = [
@@ -38,7 +41,7 @@ function HormoneTeaser({ isVisible, isDismissed, onToggle }: TeaserProps) {
           {isOpen ? '×' : ''}
         </button>
       </aside>
-      {isOverlayOpen && <HormoneOverlay onClose={closeOverlay} />}
+      {isOverlayOpen && <HormoneOverlay initialMoodId={initialMoodId} onClose={closeOverlay} />}
     </>
   )
 }

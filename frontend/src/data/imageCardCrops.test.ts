@@ -35,7 +35,7 @@ describe('image card crop settings', () => {
       height: '400%',
       left: '-20%',
       maxWidth: 'none',
-      objectFit: 'fill',
+      objectFit: 'cover',
       position: 'absolute',
       top: '-80%',
       width: '200%',

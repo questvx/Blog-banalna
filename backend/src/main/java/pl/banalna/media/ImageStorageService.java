@@ -1,6 +1,7 @@
 package pl.banalna.media;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.LinkOption;
@@ -8,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.FileTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -139,11 +141,24 @@ public class ImageStorageService {
             return files
                     .filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))
                     .filter(path -> isUploadedImageFileName(path.getFileName().toString()))
-                    .sorted(Comparator.comparing(path -> path.getFileName().toString()))
-                    .map(path -> "/uploads/" + path.getFileName())
+                    .map(this::getStoredImage)
+                    .sorted(Comparator.comparing(StoredImage::lastModified).reversed()
+                            .thenComparing(image -> image.path().getFileName().toString()))
+                    .map(image -> "/uploads/" + image.path().getFileName())
                     .toList();
+        } catch (IOException | UncheckedIOException exception) {
+            Throwable cause = exception instanceof UncheckedIOException
+                    ? exception.getCause()
+                    : exception;
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not list uploaded images.", cause);
+        }
+    }
+
+    private StoredImage getStoredImage(Path path) {
+        try {
+            return new StoredImage(path, Files.getLastModifiedTime(path, LinkOption.NOFOLLOW_LINKS));
         } catch (IOException exception) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not list uploaded images.", exception);
+            throw new UncheckedIOException(exception);
         }
     }
 
@@ -213,5 +228,8 @@ public class ImageStorageService {
     }
 
     private record ValidatedImage(String extension, byte[] bytes) {
+    }
+
+    private record StoredImage(Path path, FileTime lastModified) {
     }
 }

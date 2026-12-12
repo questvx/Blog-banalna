@@ -1,0 +1,11 @@
+{
+	email {$ACME_EMAIL}
+}
+
+banalnaityle.pl {
+	reverse_proxy frontend:80
+}
+
+www.banalnaityle.pl {
+	redir https://banalnaityle.pl{uri} permanent
+}

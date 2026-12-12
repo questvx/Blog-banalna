@@ -16,8 +16,10 @@ import {
   type HoroscopeTexts,
 } from '../../../api/adminHoroscopes'
 import type { AuthorSession } from '../../../api/auth'
+import type { Post } from '../../../data/posts'
 import AuthorPostFilters, { type FeaturedFilter, type PostDateSort } from '../posts/AuthorPostFilters'
 import AuthorHeroMessageEditor from '../hero-message/AuthorHeroMessageEditor'
+import AuthorAboutEditor from '../about/AuthorAboutEditor'
 import AuthorHormoneEditor from '../hormones/AuthorHormoneEditor'
 import AuthorPostEditor from '../posts/AuthorPostEditor'
 import AuthorHoroscopeEditor from '../horoscopes/AuthorHoroscopeEditor'
@@ -39,10 +41,12 @@ type AuthorDashboardProps = {
   error: string
   onLogout: () => void
   isLoggingOut: boolean
+  onPreviewPost: (post: Post, posts: Post[]) => string
+  onUpdatePostPreview: (id: string, post: Post, posts: Post[]) => void
 }
 
 const uploadedImagesPath = '/autorka/wgrane-zdjecia'
-const dashboardTabs = ['posts', 'heroMessage', 'horoscope', 'hormones', 'images'] as const
+const dashboardTabs = ['posts', 'heroMessage', 'about', 'horoscope', 'hormones', 'images'] as const
 type DashboardTab = (typeof dashboardTabs)[number]
 const INITIAL_HOROSCOPE_WEEKS = 12
 const curiosityCategory = 'ciekawostka'
@@ -50,6 +54,7 @@ const dashboardTabLabels: Record<DashboardTab, string> = {
   posts: 'Posty',
   horoscope: 'Horoskopy',
   hormones: 'Hormony',
+  about: 'O mnie',
   heroMessage: 'Wiadomość',
   images: 'Wgrane zdjęcia',
 }
@@ -58,11 +63,19 @@ function getInitialDashboardTab(): DashboardTab {
   if (window.location.pathname === uploadedImagesPath) return 'images'
 
   const requestedTab = new URLSearchParams(window.location.search).get('tab')
-  if (requestedTab === 'horoscope' || requestedTab === 'heroMessage' || requestedTab === 'hormones') return requestedTab
+  if (requestedTab === 'horoscope' || requestedTab === 'heroMessage'
+    || requestedTab === 'hormones' || requestedTab === 'about') return requestedTab
   return 'posts'
 }
 
-function AuthorDashboard({ session, error: sessionError, onLogout, isLoggingOut }: AuthorDashboardProps) {
+function AuthorDashboard({
+  session,
+  error: sessionError,
+  onLogout,
+  isLoggingOut,
+  onPreviewPost,
+  onUpdatePostPreview,
+}: AuthorDashboardProps) {
   const isUploadedImagesPage = window.location.pathname === uploadedImagesPath
   const [activeTab, setActiveTab] = useState<DashboardTab>(getInitialDashboardTab)
   const [posts, setPosts] = useState<AuthorPost[]>([])
@@ -397,6 +410,18 @@ function AuthorDashboard({ session, error: sessionError, onLogout, isLoggingOut 
             Powitanie
           </button>
           <button
+            id="author-tab-about"
+            className="author-dashboard-tab"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'about'}
+            aria-controls="author-tabpanel"
+            tabIndex={activeTab === 'about' ? 0 : -1}
+            onClick={() => handleTabChange('about')}
+          >
+            O mnie
+          </button>
+          <button
             id="author-tab-horoscope"
             className="author-dashboard-tab"
             type="button"
@@ -504,6 +529,8 @@ function AuthorDashboard({ session, error: sessionError, onLogout, isLoggingOut 
             </>
           ) : activeTab === 'hormones' ? (
             <AuthorHormoneEditor />
+          ) : activeTab === 'about' ? (
+            <AuthorAboutEditor />
           ) : (
             <AuthorHeroMessageEditor />
           )}
@@ -518,6 +545,8 @@ function AuthorDashboard({ session, error: sessionError, onLogout, isLoggingOut 
           isSaving={isSaving}
           onChange={updateForm}
           onClose={closeForm}
+          onPreview={onPreviewPost}
+          onPreviewUpdate={onUpdatePostPreview}
           onSubmit={handleSave}
         />
       )}

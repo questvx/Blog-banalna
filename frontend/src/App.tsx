@@ -5,12 +5,18 @@ import { fetchCuriosities } from './api/curiosities'
 import Footer from './components/layout/Footer'
 import Header from './components/layout/Header'
 import TeaserManager from './components/teasers/TeaserManager'
+import AboutPage from './pages/AboutPage'
+import ContactPage from './pages/ContactPage'
 import type { Post } from './data/posts'
 import type { Curiosity } from './data/curiosities'
 import HomePage from './pages/HomePage'
 import PostPage from './pages/posts/PostPage'
 
 const categories = ['kuchnia', 'filmy', 'książka', 'technologia', 'sport', 'dlaczego?', 'inne', 'ciekawostka']
+
+function focusSearch() {
+  document.getElementById('post-search')?.focus()
+}
 
 function getPostFromHash(posts: Post[]) {
   const match = window.location.hash.match(/^#post-(\d+)$/)
@@ -86,7 +92,7 @@ function BlogApp() {
 
   return (
     <div className="app-shell">
-      <Header onSearchFocus={() => document.getElementById('post-search')?.focus()} />
+      <Header onSearchFocus={focusSearch} />
       {post
         ? <PostPage post={post} posts={posts} categories={categories} selectedCategories={selectedCategories} onCategoryChange={handleCategoryChangeFromPost} onRandomPost={handleRandomPost} onShowRecommended={handleShowRecommended} showFeaturedOnly={showFeaturedOnly} />
         : <HomePage posts={posts} curiosities={curiosities} categories={categories} selectedCategories={selectedCategories} onCategoryChange={handleCategoryChange} onRandomPost={handleRandomPost} onShowRecommended={handleShowRecommended} onShowAllPosts={handleShowAllPosts} showFeaturedOnly={showFeaturedOnly} />}
@@ -99,6 +105,23 @@ function BlogApp() {
 function App() {
   if (window.location.pathname === '/autorka' || window.location.pathname.startsWith('/autorka/')) {
     return <AuthorLogin />
+  }
+
+  const infoPage = window.location.pathname === '/o-mnie'
+    ? <AboutPage />
+    : window.location.pathname === '/kontakt'
+      ? <ContactPage />
+      : null
+
+  if (infoPage) {
+    return (
+      <div className="app-shell">
+        <Header onSearchFocus={focusSearch} />
+        {infoPage}
+        <Footer />
+        <TeaserManager />
+      </div>
+    )
   }
 
   return <BlogApp />
