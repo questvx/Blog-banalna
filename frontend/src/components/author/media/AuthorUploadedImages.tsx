@@ -2,6 +2,8 @@ import { useEffect, useState, type ChangeEvent } from 'react'
 import { fetchAdminPosts, type AuthorPost } from '../../../api/adminPosts'
 import { fetchAdminImageCardCrops, saveAdminImageCardCrops } from '../../../api/adminImageCardCrops'
 import { deleteAuthorImage, fetchAuthorImages, replaceAuthorImage, uploadAuthorImage } from '../../../api/authorMedia'
+import OptimizedImage from '../../images/OptimizedImage'
+import { getOptimizedImageUrl } from '../../../data/optimizedImages'
 import AuthorImageCropEditor from './AuthorImageCropEditor'
 import type { ImageCardCrops } from '../../../data/imageCardCrops'
 import {
@@ -333,8 +335,10 @@ function AuthorUploadedImages() {
             return (
               <article className={`author-uploaded-image ${imageUsageClass}`} key={imageUrl}>
                 <a href={previewUrl} target="_blank" rel="noreferrer" aria-label={`Otwórz zdjęcie ${index + 1} w nowej karcie`}>
-                  <img
+                  <OptimizedImage
                     src={previewUrl}
+                    variant="thumbnail"
+                    preferOriginal={scalingImage === imageUrl}
                     alt={`Wgrane zdjęcie ${index + 1}`}
                     loading="lazy"
                     onLoad={(event) => {
@@ -388,7 +392,18 @@ function AuthorUploadedImages() {
                   aria-expanded={scalingImage === imageUrl}
                   disabled={isUploading || isProcessingImage || loadingCropImage !== '' || deletingImage !== ''}
                   onClick={() => {
-                    setScalingImage((current) => current === imageUrl ? '' : imageUrl)
+                    if (scalingImage === imageUrl) {
+                      setScalingImage('')
+                    } else {
+                      setScalingImage(imageUrl)
+                      if (getOptimizedImageUrl(previewUrl, 'thumbnail') !== previewUrl) {
+                        setImageDimensions((current) => {
+                          const next = { ...current }
+                          delete next[imageUrl]
+                          return next
+                        })
+                      }
+                    }
                     setScalePercent('100')
                     setScaleError('')
                   }}
@@ -426,7 +441,7 @@ function AuthorUploadedImages() {
                     <div className="author-uploaded-image-scale-actions">
                       <button
                         type="button"
-                        disabled={!canPreviewScale || isUploading || isProcessingImage || deletingImage !== ''}
+                        disabled={!canPreviewScale || dimensions === undefined || isUploading || isProcessingImage || deletingImage !== ''}
                         onClick={() => handleScaleImage(imageUrl)}
                       >
                         {isProcessingImage ? 'Przetwarzanie...' : 'Zastosuj rozmiar'}

@@ -141,6 +141,33 @@ describe('AuthorUploadedImages', () => {
     expect(screen.getByLabelText('Użycie zdjęcia 4')).toHaveTextContent('Nie jest używane w żadnym wpisie.')
   })
 
+  it('uses a smaller thumbnail and loads the original when preparing it for scaling', async () => {
+    const originalImage = '/uploads/00000000-0000-0000-0000-000000000001.jpg'
+    await renderImageLibrary([originalImage])
+
+    const image = screen.getByAltText('Wgrane zdjęcie 1')
+
+    expect(image).toHaveAttribute(
+      'src',
+      '/uploads/optimized/00000000-0000-0000-0000-000000000001.jpg?variant=thumbnail',
+    )
+    expect(image.closest('a')).toHaveAttribute('href', originalImage)
+
+    Object.defineProperty(image, 'naturalWidth', { configurable: true, value: 480 })
+    Object.defineProperty(image, 'naturalHeight', { configurable: true, value: 320 })
+    fireEvent.load(image)
+    fireEvent.click(screen.getByRole('button', { name: 'Skaluj zdjęcie' }))
+
+    expect(image).toHaveAttribute('src', originalImage)
+    expect(screen.getByRole('button', { name: 'Zastosuj rozmiar' })).toBeDisabled()
+
+    Object.defineProperty(image, 'naturalWidth', { configurable: true, value: 1800 })
+    Object.defineProperty(image, 'naturalHeight', { configurable: true, value: 1200 })
+    fireEvent.load(image)
+
+    expect(screen.getByText('Wymiary: 1800 × 1200 → 1800 × 1200 px')).toBeInTheDocument()
+  })
+
   it('copies the complete image tag with the fallback alt text', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
@@ -194,6 +221,7 @@ describe('AuthorUploadedImages', () => {
     Object.defineProperty(image, 'naturalHeight', { configurable: true, value: 800 })
     fireEvent.load(image)
     fireEvent.click(screen.getByRole('button', { name: 'Skaluj zdjęcie' }))
+    fireEvent.load(image)
     fireEvent.change(screen.getByLabelText('Skala (10–500%)'), { target: { value: '50' } })
     expect(screen.getByText('Wymiary: 1200 × 800 → 600 × 400 px')).toBeInTheDocument()
 
@@ -222,6 +250,7 @@ describe('AuthorUploadedImages', () => {
     Object.defineProperty(olderImage, 'naturalHeight', { configurable: true, value: 800 })
     fireEvent.load(olderImage)
     fireEvent.click(within(olderCard).getByRole('button', { name: 'Skaluj zdjęcie' }))
+    fireEvent.load(olderImage)
     fireEvent.change(screen.getByLabelText('Skala (10–500%)'), { target: { value: '50' } })
     fireEvent.click(screen.getByRole('button', { name: 'Zastosuj rozmiar' }))
 

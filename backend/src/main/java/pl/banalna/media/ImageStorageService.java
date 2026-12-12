@@ -37,9 +37,13 @@ public class ImageStorageService {
             "image/webp", ".webp");
 
     private final Path uploadDirectory;
+    private final ImageVariantService imageVariantService;
 
-    public ImageStorageService(@Value("${app.upload-dir:uploads}") String uploadDirectory) {
+    public ImageStorageService(
+            @Value("${app.upload-dir:uploads}") String uploadDirectory,
+            ImageVariantService imageVariantService) {
         this.uploadDirectory = Path.of(uploadDirectory).toAbsolutePath().normalize();
+        this.imageVariantService = imageVariantService;
     }
 
     public String store(MultipartFile file) {
@@ -81,6 +85,7 @@ public class ImageStorageService {
         }
 
         try {
+            imageVariantService.deleteVariants(fileName);
             Path temporaryFile = Files.createTempFile(uploadDirectory, "replace-", ".tmp");
             try {
                 Files.write(
@@ -176,6 +181,7 @@ public class ImageStorageService {
             if (!Files.isRegularFile(image, LinkOption.NOFOLLOW_LINKS)) {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Uploaded image was not found.");
             }
+            imageVariantService.deleteVariants(fileName);
             Files.delete(image);
         } catch (IOException exception) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not delete uploaded image.", exception);

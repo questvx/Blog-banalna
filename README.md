@@ -68,6 +68,8 @@ scp -r "$source\uploads" "${server}:/opt/banalna/initial-data/"
 
 The first deployment imports the dump only when the MySQL database is empty, then copies the images into the persistent uploads volume. It records completion markers outside the application directory. If the database already contains tables, deployment stops rather than overwriting them. Do not remove `/opt/banalna/initial-data` until both import markers exist and the site has been checked.
 
+Public post images and author-dashboard previews are served as cached WebP variants sized for thumbnails (up to 480 px on the longest edge), cards (up to 800 px), or article content (up to 1440 px). Variants are generated on first use in the persistent `uploads/optimized/` subdirectory; originals remain unchanged, and replacing or deleting an original also removes its variants. Bundled hormone illustrations are kept as 400 px WebP assets.
+
 ### Configure GitHub Actions
 
 Generate a dedicated SSH key pair for GitHub Actions, add its public key to the VPS user's `~/.ssh/authorized_keys`, and save the private key as a repository secret. Add these repository Actions secrets:

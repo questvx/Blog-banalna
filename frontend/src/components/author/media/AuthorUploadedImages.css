@@ -77,8 +77,8 @@
 
 .author-uploaded-images-grid {
   display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
 }
 
 .author-uploaded-image {
@@ -106,7 +106,7 @@
   align-items: center;
   background: #f5f5f1;
   display: flex;
-  height: 220px;
+  height: 160px;
   justify-content: center;
   overflow: hidden;
 }

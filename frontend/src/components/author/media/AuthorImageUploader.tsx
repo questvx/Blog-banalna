@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent } from 'react'
 import { uploadAuthorImage } from '../../../api/authorMedia'
+import OptimizedImage from '../../images/OptimizedImage'
 import './AuthorImageUploader.css'
 
 type AuthorImageUploaderProps = {
@@ -66,7 +67,7 @@ function AuthorImageUploader({
         <span className="author-image-uploader-hint">JPEG, PNG, GIF lub WebP · maks. 5 MB</span>
       </div>
       {imageUrl && (
-        <img className="author-image-preview" src={imageUrl} alt="Podgląd zdjęcia wpisu" />
+        <OptimizedImage className="author-image-preview" src={imageUrl} variant="thumbnail" alt="Podgląd zdjęcia wpisu" />
       )}
       {error && <p className="author-image-upload-error" role="alert">{error}</p>}
     </div>

@@ -71,6 +71,7 @@ function HormoneOverlay({ onClose, initialMoodId }: HormoneOverlayProps) {
               className="hormone-mood-image"
               src={selectedMood.image}
               alt={`Ilustracja nastroju: ${selectedMood.name.toLocaleLowerCase('pl-PL')}`}
+              decoding="async"
             />
           )}
           <div>
@@ -107,7 +108,7 @@ function HormoneOverlay({ onClose, initialMoodId }: HormoneOverlayProps) {
                   setShareError('')
                 }}
               >
-                <img className="hormone-mood-choice-image" src={mood.image} alt={mood.name} />
+                <img className="hormone-mood-choice-image" src={mood.image} alt={mood.name} loading="lazy" decoding="async" />
                 <span>{mood.shortDescription}</span>
               </button>
             ))}

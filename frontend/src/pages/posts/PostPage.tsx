@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import Sidebar from '../../components/sidebar/Sidebar'
 import SafePostContent from '../../components/posts/SafePostContent'
+import OptimizedImage from '../../components/images/OptimizedImage'
 import type { Post } from '../../data/posts'
 import './PostPage.css'
 
@@ -41,7 +42,7 @@ function PostPage({
           {isPreview
             ? <a className="back-link" href="/autorka">← Wróć do panelu autorki</a>
             : <a className="back-link" href={showFeaturedOnly ? '#polecane' : '#najnowsze'}>← Wróć do wpisów</a>}
-          <img className="post-hero-image" src={post.image} alt="" />
+          <OptimizedImage className="post-hero-image" src={post.image} variant="content" alt="" />
           <div className="post-article-content">
             <p className="post-article-category">{post.category}</p>
             <p className="post-article-date">{post.date}</p>

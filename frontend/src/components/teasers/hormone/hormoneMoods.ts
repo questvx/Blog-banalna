@@ -1,8 +1,8 @@
-import kociakImage from './images/niedzis.png'
-import lokietkaImage from './images/lokiecka.png'
-import krolowaSwiataImage from './images/krolowaswiata.png'
-import placzkaImage from './images/placzka.png'
-import zlosnicaImage from './images/zlosnica.png'
+import kociakImage from './images/niedzis.webp'
+import lokietkaImage from './images/lokiecka.webp'
+import krolowaSwiataImage from './images/krolowaswiata.webp'
+import placzkaImage from './images/placzka.webp'
+import zlosnicaImage from './images/zlosnica.webp'
 import type { HormoneMoodContent } from '../../../api/adminHormones'
 
 export type HormoneMood = HormoneMoodContent & {

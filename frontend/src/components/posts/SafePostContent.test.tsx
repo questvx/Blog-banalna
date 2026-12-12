@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { Post } from '../../data/posts'
 import SafePostContent from './SafePostContent'
@@ -56,6 +56,24 @@ describe('SafePostContent', () => {
     expect(recommendationLink).toHaveAttribute('href', '#post-42')
     expect(recommendationLink?.querySelector('img')).toHaveAttribute('src', '/uploads/post.jpg')
     expect(recommendationLink).toHaveTextContent('Post do polecenia')
+  })
+
+  it('uses optimized variants for uploaded content images and falls back to the original', () => {
+    const originalImage = '/uploads/00000000-0000-0000-0000-000000000001.jpg'
+    const { container } = render(
+      <SafePostContent content={`<img src="${originalImage}" alt="Zdjęcie">`} posts={[]} />,
+    )
+    const image = container.querySelector('img')
+
+    expect(image).toHaveAttribute(
+      'src',
+      '/uploads/optimized/00000000-0000-0000-0000-000000000001.jpg?variant=content',
+    )
+    expect(image).toHaveAttribute('loading', 'lazy')
+
+    fireEvent.error(image!)
+
+    expect(image).toHaveAttribute('src', originalImage)
   })
 
   it('shows a fallback if a referenced post is no longer published', () => {

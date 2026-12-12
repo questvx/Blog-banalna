@@ -5,6 +5,7 @@ import {
   type PostCardCropType,
 } from '../../data/imageCardCrops'
 import type { Post } from '../../data/posts'
+import OptimizedImage from '../images/OptimizedImage'
 import './PostCard.css'
 
 type PostCardProps = { post: Post; featured?: boolean; gradientIndex: number; cropType?: PostCardCropType }
@@ -32,8 +33,9 @@ function PostCard({ post, featured = false, gradientIndex, cropType = featured ?
   return (
     <article ref={cardRef} className={`post-card post-card-gradient-${(gradientIndex % 6) + 1} ${featured ? 'post-card-featured' : ''} ${isVisible ? 'post-card-visible' : ''}`}>
       <a className="post-image" href={`#post-${post.id}`} aria-label={`Przeczytaj: ${post.title}`}>
-        <img
+        <OptimizedImage
           src={post.image}
+          variant="card"
           alt=""
           loading="lazy"
           onLoad={(event) => setImageDimensions({

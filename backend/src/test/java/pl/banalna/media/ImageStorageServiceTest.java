@@ -33,7 +33,7 @@ class ImageStorageServiceTest {
         Files.write(uploadDirectory.resolve("notes.txt"), new byte[] {1});
         Files.createDirectory(uploadDirectory.resolve("folder.png"));
 
-        ImageStorageService service = new ImageStorageService(uploadDirectory.toString());
+        ImageStorageService service = newService();
 
         assertEquals(List.of(
                 "/uploads/00000000-0000-0000-0000-000000000002.webp",
@@ -42,7 +42,9 @@ class ImageStorageServiceTest {
 
     @Test
     void returnsEmptyListWhenUploadDirectoryDoesNotExist() {
-        ImageStorageService service = new ImageStorageService(uploadDirectory.resolve("missing").toString());
+        ImageStorageService service = new ImageStorageService(
+                uploadDirectory.resolve("missing").toString(),
+                new ImageVariantService(uploadDirectory.resolve("missing").toString()));
 
         assertTrue(service.list().isEmpty());
     }
@@ -52,9 +54,14 @@ class ImageStorageServiceTest {
         String fileName = "00000000-0000-0000-0000-000000000001.jpg";
         Path image = Files.write(uploadDirectory.resolve(fileName), new byte[] {1});
 
-        new ImageStorageService(uploadDirectory.toString()).delete(fileName);
+        ImageVariantService imageVariantService = new ImageVariantService(uploadDirectory.toString());
+        Files.createDirectories(uploadDirectory.resolve("optimized"));
+        Path variant = Files.write(uploadDirectory.resolve("optimized").resolve("00000000-0000-0000-0000-000000000001-card.webp"), new byte[] {1});
+
+        new ImageStorageService(uploadDirectory.toString(), imageVariantService).delete(fileName);
 
         assertFalse(Files.exists(image));
+        assertFalse(Files.exists(variant));
     }
 
     @Test
@@ -64,7 +71,7 @@ class ImageStorageServiceTest {
         byte[] replacement = new byte[] {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
         MockMultipartFile file = new MockMultipartFile("file", fileName, "image/png", replacement);
 
-        String url = new ImageStorageService(uploadDirectory.toString()).replace(fileName, file);
+        String url = newService().replace(fileName, file);
 
         assertEquals("/uploads/" + fileName, url);
         assertArrayEquals(replacement, Files.readAllBytes(image));
@@ -77,7 +84,7 @@ class ImageStorageServiceTest {
         Files.write(uploadDirectory.resolve(fileName), original);
         byte[] png = new byte[] {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
         MockMultipartFile file = new MockMultipartFile("file", fileName, "image/png", png);
-        ImageStorageService service = new ImageStorageService(uploadDirectory.toString());
+        ImageStorageService service = newService();
 
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
@@ -89,12 +96,18 @@ class ImageStorageServiceTest {
 
     @Test
     void rejectsPathsOutsideTheUploadDirectory() {
-        ImageStorageService service = new ImageStorageService(uploadDirectory.toString());
+        ImageStorageService service = newService();
 
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
                 () -> service.delete("../00000000-0000-0000-0000-000000000001.jpg"));
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+    }
+
+    private ImageStorageService newService() {
+        return new ImageStorageService(
+                uploadDirectory.toString(),
+                new ImageVariantService(uploadDirectory.toString()));
     }
 }

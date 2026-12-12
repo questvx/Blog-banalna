@@ -4,6 +4,7 @@ import type { AuthorPost } from '../../../api/adminPosts'
 import type { Post } from '../../../data/posts'
 import { authorCategories, authorPostFormToInput, type AuthorPostForm } from './authorPostForm'
 import AuthorImageUploader from '../media/AuthorImageUploader'
+import OptimizedImage from '../../images/OptimizedImage'
 import './AuthorPostEditor.css'
 
 const HTML_ESCAPE_CHARACTERS: Record<string, string> = {
@@ -327,7 +328,7 @@ function AuthorPostEditor({
                         setIsImageLibraryOpen(false)
                       }}
                     >
-                      <img src={imageUrl} alt="" loading="lazy" />
+                      <OptimizedImage src={imageUrl} variant="thumbnail" alt="" loading="lazy" />
                       <span>Zdjęcie {index + 1}</span>
                     </button>
                   ))}
