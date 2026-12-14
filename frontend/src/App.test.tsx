@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPost } from './test/fixtures'
 import { mockResponse } from './test/helpers'
@@ -27,6 +27,31 @@ describe('blog application', () => {
     fetchMock
       .mockResolvedValueOnce(mockResponse(posts))
       .mockResolvedValueOnce(mockResponse(curiosities))
+  })
+
+  it('shows the page and post placeholders until posts and curiosities have both loaded', async () => {
+    let resolvePosts!: (response: Response) => void
+    let resolveCuriosities!: (response: Response) => void
+    fetchMock.mockReset()
+    fetchMock
+      .mockReturnValueOnce(new Promise<Response>((resolve) => { resolvePosts = resolve }))
+      .mockReturnValueOnce(new Promise<Response>((resolve) => { resolveCuriosities = resolve }))
+
+    const { container } = render(<App />)
+    expect(screen.getByRole('status')).toHaveTextContent('Ładowanie wpisów...')
+    expect(screen.getByRole('link', { name: 'Banalna i tyle - strona główna' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Szukaj' })).toBeInTheDocument()
+    expect(container.querySelectorAll('.post-placeholder')).toHaveLength(4)
+    expect(screen.queryByText('Nie znalazłam niczego pod tą frazą. Spróbuj inaczej.')).not.toBeInTheDocument()
+    fireEvent.change(screen.getByRole('textbox', { name: 'Szukaj' }), { target: { value: 'filmu' } })
+
+    await act(async () => { resolvePosts(mockResponse(posts)) })
+    expect(screen.getByRole('status')).toBeInTheDocument()
+    await act(async () => { resolveCuriosities(mockResponse(curiosities)) })
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Recenzja filmu' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Wpis kulinarny' })).not.toBeInTheDocument()
   })
 
   it('lets the reader select only one category at a time and clear it by selecting again', async () => {
@@ -110,6 +135,7 @@ describe('blog application', () => {
     render(<App />)
 
     expect(await screen.findByText('Nie udało się pobrać wpisów (503).')).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
   it('does not navigate to a curiosity when a random post is selected', async () => {

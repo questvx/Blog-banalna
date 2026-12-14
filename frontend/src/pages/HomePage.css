@@ -93,6 +93,54 @@
   color: var(--muted);
   padding-top: 25px;
 }
+.loading-posts-label {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+.post-placeholder {
+  border-radius: 8px;
+  box-shadow: 0 0 10px 2px rgba(31, 23, 13, 0.11);
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+.post-placeholder-image,
+.post-placeholder-line {
+  animation: post-placeholder-pulse 1.5s ease-in-out infinite alternate;
+  background: #e7eeee;
+}
+.post-placeholder-image {
+  height: 190px;
+}
+.post-placeholder:nth-child(even) .post-placeholder-image {
+  height: 175px;
+}
+.post-placeholder-content {
+  display: grid;
+  gap: 10px;
+  padding: 18px 15px 24px;
+}
+.post-placeholder-line {
+  border-radius: 6px;
+  height: 12px;
+}
+.post-placeholder-line.short {
+  height: 10px;
+  width: 28%;
+}
+.post-placeholder-line.title {
+  height: 18px;
+  width: 75%;
+}
+.post-placeholder-line.medium {
+  width: 65%;
+}
+@keyframes post-placeholder-pulse {
+  to { background-color: #f4f7f6; }
+}
 @media (max-width: 900px) {
   .content-layout {
     grid-template-columns: minmax(0, 1fr) 230px;
@@ -109,5 +157,15 @@
   }
   .posts-grid {
     display: block;
+  }
+  .post-placeholder-image,
+  .post-placeholder:nth-child(even) .post-placeholder-image {
+    height: 260px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .post-placeholder-image,
+  .post-placeholder-line {
+    animation: none;
   }
 }
