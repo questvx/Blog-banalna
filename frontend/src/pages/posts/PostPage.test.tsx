@@ -36,7 +36,11 @@ describe('PostPage', () => {
     expect(container.querySelector('.post-body script')).not.toBeInTheDocument()
   })
 
-  it('links back to the currently selected post list', () => {
+  it.each([
+    { showFeaturedOnly: false, isPreview: false, label: '← Wróć do wpisów', href: '#najnowsze' },
+    { showFeaturedOnly: true, isPreview: false, label: '← Wróć do wpisów', href: '#polecane' },
+    { showFeaturedOnly: false, isPreview: true, label: '← Wróć do panelu autorki', href: '/autorka' },
+  ])('links back above and below the article to $href', ({ showFeaturedOnly, isPreview, label, href }) => {
     const post = createPost()
     render(
       <PostPage
@@ -47,10 +51,15 @@ describe('PostPage', () => {
         onCategoryChange={vi.fn()}
         onRandomPost={vi.fn()}
         onShowRecommended={vi.fn()}
-        showFeaturedOnly
+        showFeaturedOnly={showFeaturedOnly}
+        isPreview={isPreview}
       />,
     )
 
-    expect(screen.getByRole('link', { name: '← Wróć do wpisów' })).toHaveAttribute('href', '#polecane')
+    const links = screen.getAllByRole('link', { name: label })
+    expect(links).toHaveLength(2)
+    links.forEach((link) => expect(link).toHaveAttribute('href', href))
+    expect(links[1]).toHaveClass('back-link-bottom')
+    expect(screen.getByText('Treść wpisu.').compareDocumentPosition(links[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })
