@@ -110,7 +110,4 @@
   .posts-grid {
     display: block;
   }
-  .post-column:nth-child(2) {
-    margin-top: 0;
-  }
 }

@@ -66,6 +66,42 @@ describe('blog application', () => {
     expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: 'instant' })
   })
 
+  it('opens the mobile sidebar and closes it with Escape or after choosing a category', async () => {
+    render(<App />)
+    await screen.findByRole('heading', { name: 'Wpis kulinarny' })
+
+    const menu = screen.getByRole('button', { name: 'Otwórz menu' })
+    expect(menu).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(menu)
+    expect(menu).toHaveAttribute('aria-expanded', 'true')
+    expect(document.getElementById('mobile-sidebar')).toHaveClass('is-open')
+    expect(screen.getByRole('textbox', { name: 'Szukaj' })).toBeInTheDocument()
+    expect(screen.getByText('Polecane wpisy')).toBeInTheDocument()
+    expect(screen.getByText('Wybierz kategorie')).toBeInTheDocument()
+
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(menu).toHaveAttribute('aria-expanded', 'false')
+    expect(menu).toHaveFocus()
+
+    fireEvent.click(menu)
+    fireEvent.click(screen.getByRole('button', { name: 'filmy' }))
+    expect(menu).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('heading', { name: 'Recenzja filmu' })).toBeInTheDocument()
+  })
+
+  it('searches the feed from an open post without losing the query', async () => {
+    render(<App />)
+    fireEvent.click(await screen.findByRole('link', { name: 'Przeczytaj: Wpis kulinarny' }))
+    await screen.findByRole('heading', { level: 1, name: 'Wpis kulinarny' })
+    fireEvent.click(screen.getByRole('button', { name: 'Otwórz menu' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Szukaj' }), { target: { value: 'filmu' } })
+
+    expect(screen.getByRole('textbox', { name: 'Szukaj' })).toHaveValue('filmu')
+    expect(screen.getByRole('heading', { name: 'Recenzja filmu' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Wpis kulinarny' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Zamknij menu', expanded: true })).toBeInTheDocument()
+  })
+
   it('shows a readable error when the post list cannot be loaded', async () => {
     fetchMock.mockReset()
     fetchMock
@@ -112,5 +148,6 @@ describe('blog application', () => {
       .toHaveAttribute('href', 'mailto:banalnaityle@gmail.com')
     expect(fetchMock).not.toHaveBeenCalled()
     expect(screen.getByRole('link', { name: 'Kontakt' })).toHaveClass('active')
+    expect(screen.getByRole('link', { name: 'Otwórz menu' })).toHaveAttribute('href', '/#menu')
   })
 })

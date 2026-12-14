@@ -15,6 +15,9 @@ type PostPageProps = {
   onShowRecommended: () => void
   showFeaturedOnly: boolean
   isPreview?: boolean
+  mobileMenuOpen?: boolean
+  onMobileMenuClose?: () => void
+  onSearchFromPost?: (value: string) => void
 }
 
 function PostPage({
@@ -27,6 +30,9 @@ function PostPage({
   onShowRecommended,
   showFeaturedOnly,
   isPreview = false,
+  mobileMenuOpen,
+  onMobileMenuClose,
+  onSearchFromPost,
 }: PostPageProps) {
   const [searchValue, setSearchValue] = useState('')
   const searchRef = useRef<HTMLInputElement>(null)
@@ -59,7 +65,7 @@ function PostPage({
         </article>
       <Sidebar
         searchValue={searchValue}
-        onSearchChange={setSearchValue}
+        onSearchChange={onSearchFromPost ?? setSearchValue}
         searchRef={searchRef}
         categories={categories}
         selectedCategories={selectedCategories}
@@ -67,6 +73,8 @@ function PostPage({
         posts={posts}
         onRandomPost={onRandomPost}
         onShowRecommended={onShowRecommended}
+        mobileMenuOpen={mobileMenuOpen}
+        onMobileMenuClose={onMobileMenuClose}
       />
       </main>
     </div>

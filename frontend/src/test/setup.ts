@@ -24,6 +24,10 @@ class NoopResizeObserver {
 Object.defineProperty(globalThis, 'IntersectionObserver', { value: NoopIntersectionObserver, configurable: true })
 Object.defineProperty(globalThis, 'ResizeObserver', { value: NoopResizeObserver, configurable: true })
 Object.defineProperty(window, 'scrollTo', { value: vi.fn(), configurable: true })
+Object.defineProperty(window, 'matchMedia', {
+  value: () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }),
+  configurable: true,
+})
 
 afterEach(() => {
   cleanup()

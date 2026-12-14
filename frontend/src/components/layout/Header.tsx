@@ -1,10 +1,12 @@
 type HeaderProps = {
   onSearchFocus: () => void
+  mobileMenuOpen?: boolean
+  onMobileMenuToggle?: () => void
 }
 
 import './Header.css'
 
-function Header({ onSearchFocus }: HeaderProps) {
+function Header({ onSearchFocus, mobileMenuOpen = false, onMobileMenuToggle }: HeaderProps) {
   const currentPath = window.location.pathname
 
   return (
@@ -20,6 +22,9 @@ function Header({ onSearchFocus }: HeaderProps) {
         </nav>
       </div>
       <button className="search-button" type="button" onClick={onSearchFocus} aria-label="Przejdź do wyszukiwarki">⌕</button>
+      {onMobileMenuToggle
+        ? <button className="mobile-menu-toggle" id="mobile-menu-toggle" type="button" onClick={onMobileMenuToggle} aria-label={mobileMenuOpen ? 'Zamknij menu' : 'Otwórz menu'} aria-expanded={mobileMenuOpen} aria-controls="mobile-sidebar"><span /><span /><span /></button>
+        : <a className="mobile-menu-toggle" href="/#menu" aria-label="Otwórz menu"><span /><span /><span /></a>}
     </header>
   )
 }

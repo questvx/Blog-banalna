@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import type { Curiosity } from '../data/curiosities'
 import { createPost } from '../test/fixtures'
@@ -25,7 +26,12 @@ function renderHomePage(posts = [
     showFeaturedOnly: false,
   }
 
-  return { ...render(<HomePage {...props} />), props }
+  function TestHomePage() {
+    const [searchValue, setSearchValue] = useState('')
+    return <HomePage {...props} searchValue={searchValue} onSearchChange={setSearchValue} />
+  }
+
+  return { ...render(<TestHomePage />), props }
 }
 
 describe('HomePage', () => {
@@ -68,6 +74,35 @@ describe('HomePage', () => {
     expect(screen.queryByRole('heading', { name: 'Piąty wpis' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /pokaż starsze wpisy/i }))
     expect(screen.getByRole('heading', { name: 'Piąty wpis' })).toBeInTheDocument()
+  })
+
+  it('keeps posts and curiosities in date order on mobile, including after loading more and resizing', () => {
+    let mobile = true
+    let onChange: (() => void) | undefined
+    vi.stubGlobal('matchMedia', () => ({
+      matches: mobile,
+      addEventListener: (_type: string, listener: () => void) => { onChange = listener },
+      removeEventListener: vi.fn(),
+    }))
+    const posts = Array.from({ length: 5 }, (_, index) => createPost({
+      id: index + 1,
+      title: `Wpis ${index + 1}`,
+      date: `2026-12-0${5 - index}`,
+    }))
+    const curiosity: Curiosity = { id: 1, title: 'Ciekawostka w kolejności', content: 'Treść', createdAt: '2026-12-04T12:00:00' }
+    const { container } = renderHomePage(posts, [curiosity])
+    const titles = () => Array.from(container.querySelectorAll('.posts-grid h3'), (heading) => heading.textContent)
+
+    expect(titles()).toEqual(['Wpis 1', 'Wpis 2', 'Ciekawostka w kolejności', 'Wpis 3'])
+    fireEvent.click(screen.getByRole('button', { name: /pokaż starsze wpisy/i }))
+    expect(titles()).toEqual(['Wpis 1', 'Wpis 2', 'Ciekawostka w kolejności', 'Wpis 3', 'Wpis 4', 'Wpis 5'])
+
+    mobile = false
+    act(() => onChange?.())
+    expect(titles()).toEqual(['Wpis 1', 'Ciekawostka w kolejności', 'Wpis 4', 'Wpis 2', 'Wpis 3', 'Wpis 5'])
+    mobile = true
+    act(() => onChange?.())
+    expect(titles()).toEqual(['Wpis 1', 'Wpis 2', 'Ciekawostka w kolejności', 'Wpis 3', 'Wpis 4', 'Wpis 5'])
   })
 
   it('clears the search and resets pagination when recommended posts are requested', () => {

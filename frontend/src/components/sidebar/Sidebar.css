@@ -59,4 +59,23 @@
     position: static;
     top: auto;
   }
+  .sidebar.sidebar-mobile-menu {
+    background: var(--paper);
+    border: 0;
+    box-shadow: -4px 8px 20px rgba(39, 37, 34, 0.18);
+    display: none;
+    max-height: calc(100vh - 88px);
+    max-height: calc(100dvh - 88px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px;
+    position: fixed;
+    right: 0;
+    top: 88px;
+    width: min(320px, 100%);
+    z-index: 11;
+  }
+  .sidebar.sidebar-mobile-menu.is-open {
+    display: block;
+  }
 }
