@@ -37,9 +37,10 @@ type HomePageProps = {
   onSearchChange: (value: string) => void
   mobileMenuOpen?: boolean
   onMobileMenuClose?: () => void
+  isLoading?: boolean
 }
 
-function HomePage({ posts, curiosities, categories, selectedCategories, onCategoryChange, onRandomPost, onShowRecommended, onShowAllPosts, showFeaturedOnly, searchValue, onSearchChange, mobileMenuOpen, onMobileMenuClose }: HomePageProps) {
+function HomePage({ posts, curiosities, categories, selectedCategories, onCategoryChange, onRandomPost, onShowRecommended, onShowAllPosts, showFeaturedOnly, searchValue, onSearchChange, mobileMenuOpen, onMobileMenuClose, isLoading = false }: HomePageProps) {
   const [visibleCount, setVisibleCount] = useState(4)
   const isMobile = useSyncExternalStore(subscribeToMobileQuery, isMobileScreen)
   const searchRef = useRef<HTMLInputElement>(null)
@@ -112,7 +113,20 @@ function HomePage({ posts, curiosities, categories, selectedCategories, onCatego
               </div>
             )}
             <div className="section-heading"><p className="eyebrow">z ostatnich dni</p><h2>{showFeaturedOnly ? 'Polecane wpisy' : 'Najnowsze wpisy'}</h2><span className="heading-line" /></div>
-            {visibleItems.length > 0 ? <div className="posts-grid">
+            {isLoading ? <div role="status">
+              <span className="loading-posts-label">Ładowanie wpisów...</span>
+              <div className="posts-grid" aria-hidden="true">
+                {[0, 1, 2, 3].map((card) => <div className="post-placeholder" key={card}>
+                  <div className="post-placeholder-image" />
+                  <div className="post-placeholder-content">
+                    <div className="post-placeholder-line short" />
+                    <div className="post-placeholder-line title" />
+                    <div className="post-placeholder-line" />
+                    <div className="post-placeholder-line medium" />
+                  </div>
+                </div>)}
+              </div>
+            </div> : visibleItems.length > 0 ? <div className="posts-grid">
               {isMobile
                 ? <div className="post-column">{visibleItems.map((entry, index) => renderFeedEntry(entry, index, index === 0 && entry.type === 'POST', index % 2 === 0 ? 'large' : 'small'))}</div>
                 : <>

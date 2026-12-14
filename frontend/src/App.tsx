@@ -108,7 +108,6 @@ function BlogApp() {
     requestAnimationFrame(() => document.getElementById('post-search')?.focus())
   }
 
-  if (isLoading) return <div className="app-state">Ładowanie wpisów...</div>
   if (error) return <div className="app-state app-state-error">{error}</div>
 
   return (
@@ -117,7 +116,7 @@ function BlogApp() {
       {mobileMenuOpen && <button className="mobile-menu-backdrop" type="button" aria-label="Zamknij menu" onClick={() => setMobileMenuOpen(false)} />}
       {post
         ? <PostPage post={post} posts={posts} categories={categories} selectedCategories={selectedCategories} onCategoryChange={handleCategoryChangeFromPost} onRandomPost={handleRandomPost} onShowRecommended={handleShowRecommended} showFeaturedOnly={showFeaturedOnly} mobileMenuOpen={mobileMenuOpen} onMobileMenuClose={() => setMobileMenuOpen(false)} onSearchFromPost={handleSearchFromPost} />
-        : <HomePage posts={posts} curiosities={curiosities} categories={categories} selectedCategories={selectedCategories} onCategoryChange={handleCategoryChange} onRandomPost={handleRandomPost} onShowRecommended={handleShowRecommended} onShowAllPosts={handleShowAllPosts} showFeaturedOnly={showFeaturedOnly} searchValue={searchValue} onSearchChange={setSearchValue} mobileMenuOpen={mobileMenuOpen} onMobileMenuClose={() => setMobileMenuOpen(false)} />}
+        : <HomePage posts={posts} curiosities={curiosities} categories={categories} selectedCategories={selectedCategories} onCategoryChange={handleCategoryChange} onRandomPost={handleRandomPost} onShowRecommended={handleShowRecommended} onShowAllPosts={handleShowAllPosts} showFeaturedOnly={showFeaturedOnly} searchValue={searchValue} onSearchChange={setSearchValue} mobileMenuOpen={mobileMenuOpen} onMobileMenuClose={() => setMobileMenuOpen(false)} isLoading={isLoading} />}
       <Footer />
       <TeaserManager />
     </div>
