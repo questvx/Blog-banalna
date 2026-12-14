@@ -14,7 +14,7 @@ function Header({ onSearchFocus, mobileMenuOpen = false, onMobileMenuToggle }: H
       <div className="header-socials"><a href="#instagram" aria-label="Instagram">◎</a><a href="#facebook" aria-label="Facebook">f</a></div>
       <div className="header-center">
         <a className="wordmark" href="/" aria-label="Banalna i tyle - strona główna">banalna... i tyle</a>
-        <p className="tagline">Codzienne inspiracje i nowości</p>
+        <p className="tagline">Jeden temat, jeden dzień.</p>
         <nav className="main-nav" aria-label="Główna nawigacja">
           <a className={currentPath === '/' ? 'active' : ''} href="/#najnowsze">Strona główna</a>
           <a className={currentPath === '/o-mnie' ? 'active' : ''} href="/o-mnie">O mnie</a>
