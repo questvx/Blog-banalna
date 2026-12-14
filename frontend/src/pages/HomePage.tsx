@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Hero from '../components/layout/Hero'
 import CuriosityCard from '../components/posts/CuriosityCard'
 import PostCard from '../components/posts/PostCard'
@@ -11,6 +11,18 @@ type FeedEntry =
   | { type: 'POST'; post: Post }
   | { type: 'CURIOSITY'; curiosity: Curiosity }
 
+const mobileQuery = '(max-width: 700px)'
+
+function subscribeToMobileQuery(onChange: () => void) {
+  const query = window.matchMedia(mobileQuery)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+
+function isMobileScreen() {
+  return window.matchMedia(mobileQuery).matches
+}
+
 type HomePageProps = {
   posts: Post[]
   curiosities: Curiosity[]
@@ -21,11 +33,15 @@ type HomePageProps = {
   onShowRecommended: () => void
   onShowAllPosts: () => void
   showFeaturedOnly: boolean
+  searchValue: string
+  onSearchChange: (value: string) => void
+  mobileMenuOpen?: boolean
+  onMobileMenuClose?: () => void
 }
 
-function HomePage({ posts, curiosities, categories, selectedCategories, onCategoryChange, onRandomPost, onShowRecommended, onShowAllPosts, showFeaturedOnly }: HomePageProps) {
-  const [searchValue, setSearchValue] = useState('')
+function HomePage({ posts, curiosities, categories, selectedCategories, onCategoryChange, onRandomPost, onShowRecommended, onShowAllPosts, showFeaturedOnly, searchValue, onSearchChange, mobileMenuOpen, onMobileMenuClose }: HomePageProps) {
   const [visibleCount, setVisibleCount] = useState(4)
+  const isMobile = useSyncExternalStore(subscribeToMobileQuery, isMobileScreen)
   const searchRef = useRef<HTMLInputElement>(null)
   const loadMoreRef = useRef<HTMLDivElement>(null)
   const filteredPosts = posts.filter((post) => {
@@ -49,7 +65,7 @@ function HomePage({ posts, curiosities, categories, selectedCategories, onCatego
   const visibleItems = filteredItems.slice(0, visibleCount)
 
   const handleShowRecommended = () => {
-    setSearchValue('')
+    onSearchChange('')
     setVisibleCount(4)
     onShowRecommended()
   }
@@ -59,7 +75,7 @@ function HomePage({ posts, curiosities, categories, selectedCategories, onCatego
   }, [selectedCategories, showFeaturedOnly])
 
   const handleSearchChange = (value: string) => {
-    setSearchValue(value)
+    onSearchChange(value)
     setVisibleCount(4)
   }
 
@@ -97,8 +113,12 @@ function HomePage({ posts, curiosities, categories, selectedCategories, onCatego
             )}
             <div className="section-heading"><p className="eyebrow">z ostatnich dni</p><h2>{showFeaturedOnly ? 'Polecane wpisy' : 'Najnowsze wpisy'}</h2><span className="heading-line" /></div>
             {visibleItems.length > 0 ? <div className="posts-grid">
-              <div className="post-column">{visibleItems.filter((_, index) => index % 2 === 0).map((entry, index) => renderFeedEntry(entry, index * 2, index === 0 && entry.type === 'POST', 'large'))}</div>
-              <div className="post-column">{visibleItems.filter((_, index) => index % 2 !== 0).map((entry, index) => renderFeedEntry(entry, index * 2 + 1, false, 'small'))}</div>
+              {isMobile
+                ? <div className="post-column">{visibleItems.map((entry, index) => renderFeedEntry(entry, index, index === 0 && entry.type === 'POST', index % 2 === 0 ? 'large' : 'small'))}</div>
+                : <>
+                  <div className="post-column">{visibleItems.filter((_, index) => index % 2 === 0).map((entry, index) => renderFeedEntry(entry, index * 2, index === 0 && entry.type === 'POST', 'large'))}</div>
+                  <div className="post-column">{visibleItems.filter((_, index) => index % 2 !== 0).map((entry, index) => renderFeedEntry(entry, index * 2 + 1, false, 'small'))}</div>
+                </>}
             </div> : <p className="empty-state">Nie znalazłam niczego pod tą frazą. Spróbuj inaczej.</p>}
             {visibleCount < filteredItems.length && visibleItems.length > 0 && <><div className="load-more-sentinel" ref={loadMoreRef} /><button className="load-more" type="button" onClick={loadMore}>pokaż starsze wpisy <span aria-hidden="true">↓</span></button></>}
           </section>
@@ -112,6 +132,8 @@ function HomePage({ posts, curiosities, categories, selectedCategories, onCatego
             onRandomPost={onRandomPost}
             onShowRecommended={handleShowRecommended}
             posts={posts}
+            mobileMenuOpen={mobileMenuOpen}
+            onMobileMenuClose={onMobileMenuClose}
           />
         </div>
       </main>

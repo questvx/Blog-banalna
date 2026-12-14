@@ -32,6 +32,20 @@ function BlogApp() {
   const [post, setPost] = useState<Post>()
   const [showFeaturedOnly, setShowFeaturedOnly] = useState(() => window.location.hash === '#polecane')
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(() => window.location.hash === '#menu')
+  const [searchValue, setSearchValue] = useState('')
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false)
+        document.getElementById('mobile-menu-toggle')?.focus()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [mobileMenuOpen])
 
   useEffect(() => {
     Promise.all([fetchPosts(), fetchCuriosities()])
@@ -87,15 +101,23 @@ function BlogApp() {
     window.location.hash = `post-${randomPost.id}`
   }
 
+  const handleSearchFromPost = (value: string) => {
+    setSearchValue(value)
+    setPost(undefined)
+    window.location.hash = 'najnowsze'
+    requestAnimationFrame(() => document.getElementById('post-search')?.focus())
+  }
+
   if (isLoading) return <div className="app-state">Ładowanie wpisów...</div>
   if (error) return <div className="app-state app-state-error">{error}</div>
 
   return (
     <div className="app-shell">
-      <Header onSearchFocus={focusSearch} />
+      <Header onSearchFocus={focusSearch} mobileMenuOpen={mobileMenuOpen} onMobileMenuToggle={() => setMobileMenuOpen((open) => !open)} />
+      {mobileMenuOpen && <button className="mobile-menu-backdrop" type="button" aria-label="Zamknij menu" onClick={() => setMobileMenuOpen(false)} />}
       {post
-        ? <PostPage post={post} posts={posts} categories={categories} selectedCategories={selectedCategories} onCategoryChange={handleCategoryChangeFromPost} onRandomPost={handleRandomPost} onShowRecommended={handleShowRecommended} showFeaturedOnly={showFeaturedOnly} />
-        : <HomePage posts={posts} curiosities={curiosities} categories={categories} selectedCategories={selectedCategories} onCategoryChange={handleCategoryChange} onRandomPost={handleRandomPost} onShowRecommended={handleShowRecommended} onShowAllPosts={handleShowAllPosts} showFeaturedOnly={showFeaturedOnly} />}
+        ? <PostPage post={post} posts={posts} categories={categories} selectedCategories={selectedCategories} onCategoryChange={handleCategoryChangeFromPost} onRandomPost={handleRandomPost} onShowRecommended={handleShowRecommended} showFeaturedOnly={showFeaturedOnly} mobileMenuOpen={mobileMenuOpen} onMobileMenuClose={() => setMobileMenuOpen(false)} onSearchFromPost={handleSearchFromPost} />
+        : <HomePage posts={posts} curiosities={curiosities} categories={categories} selectedCategories={selectedCategories} onCategoryChange={handleCategoryChange} onRandomPost={handleRandomPost} onShowRecommended={handleShowRecommended} onShowAllPosts={handleShowAllPosts} showFeaturedOnly={showFeaturedOnly} searchValue={searchValue} onSearchChange={setSearchValue} mobileMenuOpen={mobileMenuOpen} onMobileMenuClose={() => setMobileMenuOpen(false)} />}
       <Footer />
       <TeaserManager />
     </div>
