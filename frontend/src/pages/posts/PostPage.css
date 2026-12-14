@@ -24,6 +24,12 @@
   padding: 0;
   text-decoration: none;
 }
+.back-link-bottom {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  padding: 8px 0;
+}
 .back-link:hover {
   color: var(--coral);
 }

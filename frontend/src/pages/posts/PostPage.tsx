@@ -36,6 +36,8 @@ function PostPage({
 }: PostPageProps) {
   const [searchValue, setSearchValue] = useState('')
   const searchRef = useRef<HTMLInputElement>(null)
+  const backHref = isPreview ? '/autorka' : showFeaturedOnly ? '#polecane' : '#najnowsze'
+  const backLabel = isPreview ? '← Wróć do panelu autorki' : '← Wróć do wpisów'
 
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
@@ -45,9 +47,7 @@ function PostPage({
     <div className="post-page-shell">
       <main className="post-page-layout">
         <article className="post-article">
-          {isPreview
-            ? <a className="back-link" href="/autorka">← Wróć do panelu autorki</a>
-            : <a className="back-link" href={showFeaturedOnly ? '#polecane' : '#najnowsze'}>← Wróć do wpisów</a>}
+          <a className="back-link" href={backHref}>{backLabel}</a>
           <OptimizedImage className="post-hero-image" src={post.image} variant="content" alt="" />
           <div className="post-article-content">
             <p className="post-article-category">{post.category}</p>
@@ -61,6 +61,7 @@ function PostPage({
                 </div>
               ))}
             </div>
+            <a className="back-link back-link-bottom" href={backHref}>{backLabel}</a>
           </div>
         </article>
       <Sidebar
