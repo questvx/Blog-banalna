@@ -138,6 +138,108 @@
 .post-body ciekawostka > :last-child {
   margin-bottom: 0;
 }
+.post-body [hidden] {
+  display: none !important;
+}
+.post-quiz {
+  background: #f7f3ed;
+  border-left: 4px solid var(--coral);
+  border-radius: 4px;
+  margin: 24px 0;
+  padding: 20px;
+}
+.post-quiz h2 {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 1.25;
+  margin: 0 0 14px;
+}
+.post-quiz-question-text {
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+.post-quiz-answers {
+  display: grid;
+  gap: 8px;
+}
+.post-quiz-answer,
+.post-quiz-start,
+.post-quiz-next,
+.post-quiz-restart {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  line-height: 1.5;
+  padding: 10px 12px;
+  text-align: left;
+}
+.post-quiz-answer:hover,
+.post-quiz-answer.is-selected {
+  border-color: var(--coral);
+  background: #fff9f5;
+}
+.post-quiz-answer:disabled:not(.is-selected) {
+  cursor: default;
+  opacity: 0.6;
+}
+.post-quiz-start,
+.post-quiz-next,
+.post-quiz-restart {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: #fff;
+  margin-top: 12px;
+  text-align: center;
+}
+.post-quiz-start:hover,
+.post-quiz-next:hover,
+.post-quiz-restart:hover {
+  opacity: 0.86;
+}
+.post-quiz-consequence {
+  background: #fff;
+  border-left: 3px solid #4d9d9d;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+}
+.post-quiz-complete {
+  font-family: var(--serif);
+  font-size: 20px;
+  margin: 0;
+}
+.post-quiz-counter {
+  color: var(--muted);
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.post-body .post-quiz-image {
+  border-radius: 4px;
+  height: auto;
+  margin: 0 0 16px;
+  max-width: 100%;
+}
+.post-quiz-result h3 {
+  font-size: 22px;
+  margin: 0 0 10px;
+}
+.post-quiz-slogan {
+  background: #fff;
+  padding: 10px 12px;
+}
+.post-quiz-answer:focus-visible,
+.post-quiz-start:focus-visible,
+.post-quiz-next:focus-visible,
+.post-quiz-restart:focus-visible {
+  outline: 3px solid rgba(75, 130, 159, 0.35);
+  outline-offset: 2px;
+}
 .post-body > .post-body-paragraph {
   margin: 0 0 20px;
 }

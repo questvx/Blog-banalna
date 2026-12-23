@@ -5,6 +5,7 @@ import type { Post } from '../../../data/posts'
 import { authorCategories, authorPostFormToInput, type AuthorPostForm } from './authorPostForm'
 import AuthorImageUploader from '../media/AuthorImageUploader'
 import OptimizedImage from '../../images/OptimizedImage'
+import AuthorQuizEditor from './AuthorQuizEditor'
 import './AuthorPostEditor.css'
 
 const HTML_ESCAPE_CHARACTERS: Record<string, string> = {
@@ -54,6 +55,7 @@ function AuthorPostEditor({
   const [recommendedPostId, setRecommendedPostId] = useState('')
   const [recommendationError, setRecommendationError] = useState('')
   const [recommendationCopied, setRecommendationCopied] = useState(false)
+  const [isQuizOpen, setIsQuizOpen] = useState(false)
   const [previewId, setPreviewId] = useState<string | null>(null)
   const [previewError, setPreviewError] = useState('')
   const recommendedPosts = posts.filter((post) => post.status === 'PUBLISHED' && post.id !== editingId)
@@ -280,6 +282,9 @@ function AuthorPostEditor({
                   <p className="author-editor-link-hint">Brak innych opublikowanych wpisów do polecenia.</p>
                 )}
               </div>
+              <div className="author-editor-quiz-tool">
+                <button type="button" onClick={() => setIsQuizOpen(true)}>Stwórz ankietę</button>
+              </div>
             </aside>
           </div>
           <div className="author-editor-grid">
@@ -373,6 +378,7 @@ function AuthorPostEditor({
             </button>
           </div>
         </form>
+        <AuthorQuizEditor open={isQuizOpen} onClose={() => setIsQuizOpen(false)} />
       </section>
     </div>
   )
