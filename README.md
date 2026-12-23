@@ -9,6 +9,7 @@
 - Lets the author edit the hormone mood names, short descriptions, and full text shown to visitors.
 - Provides public “O mnie” and “Kontakt” pages; the author can edit the “O mnie” text from the dashboard.
 - Supports draft and published post statuses and image uploads.
+- Lets the author embed interactive quizzes in posts, with optional images, feedback, and scored personality results.
 - Lets the author freely crop source images or save separate, non-destructive crops for large and small post cards; full post pages keep the complete image.
 - Keeps public content separate from authenticated editorial operations.
 
@@ -192,6 +193,10 @@ npm run preview
 ```
 
 Frontend tests run in jsdom and cover key visitor flows, author login, post CRUD and filtering, hero-message and horoscope editors, safe post content, image uploads/scaling/cropping, and teaser behavior. `npm run test:coverage` prints a coverage summary and creates an HTML report in `frontend/coverage/`.
+
+### Ankiety we wpisach
+
+W edytorze wpisu wybierz „Stwórz ankietę”. Dodaj pytania i odpowiedzi, opcjonalny wstęp, zdjęcia oraz reakcje po odpowiedziach. Adresy zdjęć można skopiować z zakładki „Wgrane zdjęcia”. Opcjonalnie dodaj wyniki końcowe i przypisz każdą odpowiedź do jednego z nich: każda wybrana odpowiedź daje punkt, a w razie remisu wygrywa wynik wskazany najpóźniej. Skopiuj znacznik ankiety i wklej go w treść wpisu; podgląd wpisu pozwala ją przetestować przed publikacją.
 
 ## Configuration
 

@@ -58,6 +58,58 @@ describe('SafePostContent', () => {
     expect(recommendationLink).toHaveTextContent('Post do polecenia')
   })
 
+  it('plays a multi-question quiz and shows the consequence of each selected answer', () => {
+    const { container } = render(
+      <SafePostContent
+        content={'<ankieta tytul="Wyprawa"><pytanie tresc="Dokąd idziesz?"><odpowiedz konsekwencja="Spotykasz smoka.">Do lasu</odpowiedz><odpowiedz konsekwencja="Odpoczywasz nad wodą.">Nad jezioro</odpowiedz></pytanie><pytanie tresc="Co robisz dalej?"><odpowiedz konsekwencja="Wracasz do domu.">Zawracam</odpowiedz></pytanie></ankieta>'}
+        posts={[]}
+      />,
+    )
+
+    expect(screen.getByRole('heading', { name: 'Wyprawa' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Nad jezioro' }))
+    expect(screen.getByText('Odpoczywasz nad wodą.')).toBeVisible()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Następne pytanie' }))
+    expect(screen.getByText('Co robisz dalej?')).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Zawracam' }))
+    expect(screen.getByText('Wracasz do domu.')).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Zobacz zakończenie' }))
+    expect(screen.getByText('Koniec gry — to Twoja historia!')).toBeVisible()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Zagraj ponownie' }))
+    expect(screen.getByText('Dokąd idziesz?')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Nad jezioro' })).toBeEnabled()
+    expect(container.querySelector('.post-quiz-complete')).not.toBeVisible()
+  })
+
+  it('shows images and selects the most recent tied result, resetting scores on replay', () => {
+    const quiz = '<ankieta tytul="Gra"><wstep><img src="/uploads/intro.jpg" alt="Wstęp"><tekst>Zacznij przygodę</tekst></wstep><pytanie tresc="Pierwsze?"><img src="/uploads/pytanie.jpg" alt="Pytanie"><odpowiedz wynik="a" konsekwencja="Tak!">A</odpowiedz><odpowiedz wynik="b">B</odpowiedz></pytanie><pytanie tresc="Drugie?"><odpowiedz wynik="a">A2</odpowiedz><odpowiedz wynik="b">B2</odpowiedz></pytanie><wynik id="a" tytul="Profil A"><opis>Opis A</opis></wynik><wynik id="b" tytul="Profil B"><img src="/uploads/wynik.jpg" alt="Wynik"><opis>Opis B</opis><haslo>Hasło B</haslo></wynik></ankieta>'
+    render(<SafePostContent content={quiz} posts={[]} />)
+
+    expect(screen.getByAltText('Wstęp')).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Zacznij' }))
+    expect(screen.getByAltText('Pytanie')).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'A' }))
+    expect(screen.getByText('Tak!')).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Następne pytanie' }))
+    fireEvent.click(screen.getByRole('button', { name: 'B2' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Zobacz zakończenie' }))
+    expect(screen.getByText('Profil B')).toBeVisible()
+    expect(screen.getByText('Profil A')).not.toBeVisible()
+    expect(screen.getByAltText('Wynik')).toBeVisible()
+    expect(screen.getByText('Hasło B')).toBeVisible()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Zagraj ponownie' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Zacznij' }))
+    fireEvent.click(screen.getByRole('button', { name: 'A' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Następne pytanie' }))
+    fireEvent.click(screen.getByRole('button', { name: 'A2' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Zobacz zakończenie' }))
+    expect(screen.getByText('Profil A')).toBeVisible()
+    expect(screen.getByText('Profil B')).not.toBeVisible()
+  })
+
   it('uses optimized variants for uploaded content images and falls back to the original', () => {
     const originalImage = '/uploads/00000000-0000-0000-0000-000000000001.jpg'
     const { container } = render(
