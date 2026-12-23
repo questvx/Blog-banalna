@@ -114,12 +114,15 @@ function SafePostContent({ content, posts }: SafePostContentProps) {
     const originalImage = image.getAttribute('src')
     if (!originalImage) return
 
+    const isQuizImage = image.classList.contains('post-quiz-image')
+    if (isQuizImage) image.setAttribute('loading', 'eager')
+
     const optimizedImage = getOptimizedImageUrl(originalImage, 'content')
     if (optimizedImage === originalImage) return
 
     image.setAttribute('data-original-src', originalImage)
     image.setAttribute('src', optimizedImage)
-    image.setAttribute('loading', 'lazy')
+    if (!isQuizImage) image.setAttribute('loading', 'lazy')
   })
   const optimizedHtml = sanitizedDocument.body.innerHTML
 

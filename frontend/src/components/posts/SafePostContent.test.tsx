@@ -110,6 +110,21 @@ describe('SafePostContent', () => {
     expect(screen.getByText('Profil B')).not.toBeVisible()
   })
 
+  it('loads all quiz images eagerly, including hidden questions and results', () => {
+    const originalImage = '/uploads/00000000-0000-0000-0000-000000000001.jpg'
+    const quiz = `<ankieta tytul="Gra"><wstep><img src="/uploads/intro.jpg" alt="Wstęp"><tekst>Start</tekst></wstep><pytanie tresc="Pytanie"><img src="${originalImage}" alt="Pytanie"><odpowiedz wynik="a">Tak</odpowiedz></pytanie><wynik id="a" tytul="Wynik"><img src="https://example.com/result.jpg" alt="Wynik"><opis>Opis</opis></wynik></ankieta>`
+    const { container } = render(<SafePostContent content={quiz} posts={[]} />)
+
+    const images = container.querySelectorAll<HTMLImageElement>('.post-quiz-image')
+    expect(images).toHaveLength(3)
+    images.forEach((image) => expect(image).toHaveAttribute('loading', 'eager'))
+    expect(images[1]).toHaveAttribute('src', '/uploads/optimized/00000000-0000-0000-0000-000000000001.jpg?variant=content')
+    expect(images[1]).not.toBeVisible()
+    expect(images[2]).not.toBeVisible()
+    fireEvent.error(images[1])
+    expect(images[1]).toHaveAttribute('src', originalImage)
+  })
+
   it('uses optimized variants for uploaded content images and falls back to the original', () => {
     const originalImage = '/uploads/00000000-0000-0000-0000-000000000001.jpg'
     const { container } = render(

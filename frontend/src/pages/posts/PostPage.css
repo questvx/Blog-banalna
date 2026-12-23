@@ -142,8 +142,7 @@
   display: none !important;
 }
 .post-quiz {
-  background: #f7f3ed;
-  border-left: 4px solid var(--coral);
+  background: #eaf5fb;
   border-radius: 4px;
   margin: 24px 0;
   padding: 20px;
@@ -180,8 +179,8 @@
 }
 .post-quiz-answer:hover,
 .post-quiz-answer.is-selected {
-  border-color: var(--coral);
-  background: #fff9f5;
+  border-color: #25628e;
+  background: #dceef8;
 }
 .post-quiz-answer:disabled:not(.is-selected) {
   cursor: default;
@@ -190,8 +189,8 @@
 .post-quiz-start,
 .post-quiz-next,
 .post-quiz-restart {
-  background: var(--coral);
-  border-color: var(--coral);
+  background: #25628e;
+  border-color: #25628e;
   color: #fff;
   margin-top: 12px;
   text-align: center;
